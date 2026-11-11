@@ -158,8 +158,9 @@ export default function Welcome() {
                                             <img
                                                 className="object-cover w-full h-full"
                                                 src={banner.image}
-                                                alt={`Slide ${index + 1}`}
-                                                loading="lazy"
+                                                alt={banner.title || `WEHLO Banner ${index + 1}`}
+                                                loading={index === 0 ? "eager" : "lazy"}
+                                                fetchPriority={index === 0 ? "high" : "auto"}
                                             />
 
                                             {/* Optional gradient overlay for text readability */}
@@ -383,8 +384,8 @@ export default function Welcome() {
                                 >
                                     {/* Conditionally render Swiper only when caseStudies data is loaded */}
                                     {!isLoadingCaseStudies &&
-                                    Array.isArray(caseStudies) &&
-                                    caseStudies.length > 0 ? (
+                                        Array.isArray(caseStudies) &&
+                                        caseStudies.length > 0 ? (
                                         <Swiper
                                             grabCursor={true}
                                             loop={true}
@@ -566,8 +567,8 @@ export default function Welcome() {
                         <div className="grid items-start grid-cols-1 gap-8 p-4 md:grid-cols-2 lg:grid-cols-4 rounded-2xl">
                             {/* Conditionally render news only when news data is loaded */}
                             {!isLoadingNews &&
-                            Array.isArray(news) &&
-                            news.length > 0 ? (
+                                Array.isArray(news) &&
+                                news.length > 0 ? (
                                 news.map((item, index) => {
                                     const formattedDate = new Date(
                                         item.date_implemented || item.created_at
@@ -618,7 +619,7 @@ export default function Welcome() {
                                                         )}
                                                     </p>
                                                     <Link
-                                                        href={`/blogs_details/${item.id}`}
+                                                        href={`/blogs_details/${item.slug || item.id}`}
                                                     >
                                                         <button className="py-2 font-bold border-b-2 border-b-[#8bd3cf]">
                                                             Read More

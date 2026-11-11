@@ -1,2 +1,12 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /banners/data
+Disallow: /case_study/data
+Disallow: /news/data
+Disallow: /contacts/data
+Disallow: /newsletter/data
+Disallow: /category/data
+
+Sitemap: https://wehlo.net/sitemap.xml
