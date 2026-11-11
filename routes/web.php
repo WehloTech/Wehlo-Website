@@ -33,7 +33,7 @@ Route::get('/blogs', [PageController::class, 'blogs'])->name('blogs');
 Route::get('/blogs_details/{slug}', [PageController::class, 'blogs_details'])->name('blogs_details');
 Route::get('/platform', [PageController::class, 'platform'])->name('platform');
 Route::get('/dashboards', [PageController::class, 'dashboards'])->name('platform.dashboard');
-
+Route::get('/sitemap.xml',[PageController::class,'sitemap'])->name('sitemap');
 
 Route::get('/contacts/data', [ContactUsController::class, 'getContacts'])->name('contacts.data');
 Route::get('/banners/data', [BannerController::class, 'getBanners'])->name('banners.data');

@@ -45,7 +45,10 @@ class PageController extends Controller
     }
     public function blogs_details($slug)
     {
-        $news = News::with('categories')->where('slug', 'like', '%' . $slug . '%')->first();
+        $news = News::with('categories')
+        ->where('slug', $slug)
+        ->orWhere('id', $slug)
+        ->firstOrFail();
         return Inertia::render('BlogsDetails', compact('news'));
     }
 
@@ -450,4 +453,47 @@ With a focus on safety, awareness, and sustainability, we aim to support disaste
             'pages' => $filteredResults
         ]);
     }
+    public function sitemap()
+{
+    $staticUrls = [
+        ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'daily'],
+        ['loc' => url('/about_us'), 'priority' => '0.8', 'changefreq' => 'monthly'],
+        ['loc' => url('/platform'), 'priority' => '0.8', 'changefreq' => 'monthly'],
+        ['loc' => url('/cases'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+        ['loc' => url('/blogs'), 'priority' => '0.8', 'changefreq' => 'daily'],
+        ['loc' => url('/contact_us'), 'priority' => '0.7', 'changefreq' => 'monthly'],
+    ];
+    $newsItems = News::select('id', 'slug', 'updated_at')->get();
+    $caseStudies = CaseStudy::select('id', 'updated_at')->get();
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach ($staticUrls as $item) {
+        $xml .= "  <url>\n";
+        $xml .= "    <loc>" . htmlspecialchars($item['loc'], ENT_XML1) . "</loc>\n";
+        $xml .= "    <changefreq>{$item['changefreq']}</changefreq>\n";
+        $xml .= "    <priority>{$item['priority']}</priority>\n";
+        $xml .= "  </url>\n";
+    }
+    foreach ($newsItems as $news) {
+        $identifier = $news->slug ?: $news->id;
+        $lastmod = optional($news->updated_at)->toAtomString() ?? now()->toAtomString();
+        $xml .= "  <url>\n";
+        $xml .= "    <loc>" . htmlspecialchars(url("/blogs_details/{$identifier}"), ENT_XML1) . "</loc>\n";
+        $xml .= "    <lastmod>{$lastmod}</lastmod>\n";
+        $xml .= "    <changefreq>weekly</changefreq>\n";
+        $xml .= "    <priority>0.7</priority>\n";
+        $xml .= "  </url>\n";
+    }
+    foreach ($caseStudies as $case) {
+        $lastmod = optional($case->updated_at)->toAtomString() ?? now()->toAtomString();
+        $xml .= "  <url>\n";
+        $xml .= "    <loc>" . htmlspecialchars(url("/cases_details/{$case->id}"), ENT_XML1) . "</loc>\n";
+        $xml .= "    <lastmod>{$lastmod}</lastmod>\n";
+        $xml .= "    <changefreq>monthly</changefreq>\n";
+        $xml .= "    <priority>0.7</priority>\n";
+        $xml .= "  </url>\n";
+    }
+    $xml .= '</urlset>';
+    return response($xml, 200)->header('Content-Type', 'application/xml');
+}
 }
