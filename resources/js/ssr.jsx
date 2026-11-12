@@ -4,13 +4,26 @@ import createServer from "@inertiajs/react/server";
 import { resolvePageComponent } from "laravel-vite-plugin/inertia-helpers";
 import { route } from "../../vendor/tightenco/ziggy";
 
-const appName = import.meta.env.VITE_APP_NAME || "WEHLO";
+const configuredName = import.meta.env.VITE_APP_NAME?.trim();
+
+const appName =
+    !configuredName || /^laravel$/i.test(configuredName)
+        ? "WEHLO"
+        : configuredName;
+
+const formatTitle = (title) => {
+    if (!title) return appName;
+
+    return /\bWEHLO\b/i.test(title)
+        ? title
+        : `${title} | ${appName}`;
+};
 
 createServer((page) =>
     createInertiaApp({
         page,
         render: ReactDOMServer.renderToString,
-        title: (title) => `${title} | ${appName}`,
+        title: formatTitle,
         resolve: (name) =>
             resolvePageComponent(
                 `./Pages/${name}.jsx`,

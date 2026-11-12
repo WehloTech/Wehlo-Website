@@ -1,4 +1,5 @@
-import { Link, Head, usePage } from "@inertiajs/react"; // Import usePage
+import { Link, usePage } from "@inertiajs/react"; // Import usePage
+import SeoHead from "@/components/SeoHead";
 import MainLayout from "@/Layouts/MainLayout";
 import { Dot } from "lucide-react";
 import { motion } from "motion/react";
@@ -248,7 +249,7 @@ export default function AboutUs() {
 
     return (
         <MainLayout>
-            <Head title="About Us" />
+            <SeoHead />
             <div className="mt-20 space-y-8 ">
                 <div className="absolute top-0 right-0 z-0 w-1/2 overflow-hidden">
                     <motion.div

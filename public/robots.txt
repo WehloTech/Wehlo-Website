@@ -1,5 +1,5 @@
 User-agent: *
-Allow: /
+Allow: /dashboards$
 Disallow: /admin/
 Disallow: /dashboard
 Disallow: /banners/data
@@ -8,5 +8,7 @@ Disallow: /news/data
 Disallow: /contacts/data
 Disallow: /newsletter/data
 Disallow: /category/data
+
+
 
 Sitemap: https://wehlo.net/sitemap.xml

@@ -1,4 +1,5 @@
-import { Link, Head, usePage } from "@inertiajs/react"; // Import usePage
+import { Link, usePage } from "@inertiajs/react"; // Import usePage
+import SeoHead from "@/components/SeoHead";
 import MainLayout from "@/Layouts/MainLayout";
 import { Dot, Calendar, CircleCheckBig } from "lucide-react";
 import React, { useEffect, useState, useRef } from "react";
@@ -127,7 +128,7 @@ export default function Welcome() {
 
     return (
         <MainLayout>
-            <Head title="Home" />
+            <SeoHead />
             <div className="space-y-12">
                 <motion.section
                     initial={{ opacity: 0, y: 30 }}
