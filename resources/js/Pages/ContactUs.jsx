@@ -1,4 +1,5 @@
-import { Link, Head, usePage } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
+import SeoHead from "@/components/SeoHead";
 import MainLayout from "@/Layouts/MainLayout";
 import { Dot } from "lucide-react";
 import { Facebook, Instagram, Linkedin } from "lucide-react"; // Ensure all used icons are imported
@@ -73,7 +74,7 @@ export default function ContactUs() {
 
     return (
         <MainLayout>
-            <Head title="Contact Us" />
+            <SeoHead />
             <div className="space-y-12">
                 <section className="relative overflow-hidden">
                     <div className="absolute inset-0 z-0 overflow-hidden">

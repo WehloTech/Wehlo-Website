@@ -13,34 +13,73 @@ class PageController extends Controller
 {
     public function homepage()
     {
-        return Inertia::render('Welcome');
+        return Inertia::render('Welcome', [
+            'meta' => $this->pageMeta([
+                'title' => 'WEHLO | Weather & Hydromet Monitoring Philippines',
+                'description' => 'WEHLO provides localized weather, environmental, and hydromet monitoring in the Philippines to support preparedness and climate resilience.',
+            ]),
+        ]);
     }
 
     public function about_us()
     {
-        return Inertia::render('AboutUs');
+        return Inertia::render('AboutUs', [
+            'meta' => $this->pageMeta([
+                'title' => 'About WEHLO | Localized Weather Monitoring',
+                'description' => 'Learn about WEHLO, its founders, and its mission to support Philippine communities through localized weather, environmental, and hydromet monitoring.',
+            ]),
+        ]);
     }
 
     public function contact_us()
     {
-        return Inertia::render('ContactUs');
+        return Inertia::render('ContactUs', [
+            'meta' => $this->pageMeta([
+                'title' => 'Contact WEHLO | Weather Monitoring Philippines',
+                'description' => 'Contact WEHLO in Makati City to discuss localized weather stations, environmental monitoring, and hydromet data for your community or organization.',
+            ]),
+        ]);
     }
 
     public function cases()
     {
-        return Inertia::render('Cases');
+        return Inertia::render('Cases', [
+            'meta' => $this->pageMeta([
+                'title' => 'Case Studies | WEHLO',
+                'description' => 'Explore WEHLO case studies on localized weather monitoring, rainfall tracking, and flood preparedness for communities and agriculture in the Philippines.',
+            ]),
+        ]);
     }
     public function cases_details($id)
     {
         $cases = CaseStudy::findOrFail($id);
 
-        return Inertia::render('CasesDetails', compact('cases'));
+        $description = html_entity_decode(
+            strip_tags($cases->description ?? ''),
+            ENT_QUOTES | ENT_HTML5,
+            'UTF-8'
+        );
+        $description = trim(preg_replace('/\s+/u', ' ', $description));
+
+        return Inertia::render('CasesDetails', [
+            'cases' => $cases,
+            'meta' => $this->pageMeta([
+                'title' => implode(' | ', array_filter([$cases->title, $cases->location, 'WEHLO'])),
+                'description' => Str::limit($description ?: "Explore {$cases->title}, a WEHLO case study on localized weather, environmental, and hydromet monitoring for community preparedness.", 152, '...'),
+                'og_type' => 'article',
+                'og_image' => asset($cases->image ?: 'images/metas/thumbnail.webp'),
+            ]),
+        ]);
     }
 
     public function blogs()
     {
         return Inertia::render('Blogs', [
             'query' => request()->only('q'),
+            'meta' => $this->pageMeta([
+                'title' => 'News & Insights | WEHLO',
+                'description' => 'Read WEHLO news and insights on weather monitoring, environmental data, hydromet technology, and disaster preparedness for Philippine communities.',
+            ]),
         ]);
     }
     public function blogs_details($slug)
@@ -49,17 +88,45 @@ class PageController extends Controller
         ->where('slug', $slug)
         ->orWhere('id', $slug)
         ->firstOrFail();
-        return Inertia::render('BlogsDetails', compact('news'));
+
+        $description = html_entity_decode(
+            strip_tags($news->description ?? ''),
+            ENT_QUOTES | ENT_HTML5,
+            'UTF-8'
+        );
+        $description = trim(preg_replace('/\s+/u', ' ', $description));
+
+        return Inertia::render('BlogsDetails', [
+            'news' => $news,
+            'meta' => $this->pageMeta([
+                'title' => "{$news->title} | WEHLO",
+                'description' => Str::limit($description ?: "Read {$news->title} for news and insights from WEHLO on localized weather, environmental monitoring, and community preparedness.", 152, '...'),
+                'canonical' => route('blogs_details', ['slug' => $news->slug ?: $news->id]),
+                'og_type' => 'article',
+                'og_image' => asset($news->image ?: 'images/metas/thumbnail.webp'),
+            ]),
+        ]);
     }
 
     public function platform()
     {
-        return Inertia::render('Platform');
+        return Inertia::render('Platform', [
+            'meta' => $this->pageMeta([
+                'title' => 'Real-Time Weather Monitoring Platform | WEHLO',
+                'description' => 'Explore the WEHLO platform for real-time weather, environmental, and hydromet data, with geospatial dashboards, early warning alerts, and reports.',
+            ]),
+        ]);
     }
 
     public function dashboards()
     {
-        return Inertia::render('Dashboards');
+        return Inertia::render('Dashboards', [
+            'meta' => $this->pageMeta([
+                'title' => 'Dashboard Coming Soon | WEHLO',
+                'description' => 'The WEHLO dashboard page is coming soon. Explore our platform for localized weather, environmental, and hydromet monitoring in the Philippines.',
+                'robots' => 'noindex, follow',
+            ]),
+        ]);
     }
 
     //search function
@@ -495,5 +562,16 @@ With a focus on safety, awareness, and sustainability, we aim to support disaste
     }
     $xml .= '</urlset>';
     return response($xml, 200)->header('Content-Type', 'application/xml');
+}
+private function pageMeta(array $overrides = []): array
+{
+    return array_replace([
+        'title' => 'WEHLO | Weather & Hydromet Monitoring Philippines',
+        'description' => 'WEHLO provides localized weather, environmental, and hydromet monitoring in the Philippines to support preparedness and climate resilience.',
+        'canonical' => url()->current(),
+        'og_type' => 'website',
+        'og_image' => asset('images/metas/thumbnail.webp'),
+        'robots' => 'index, follow',
+    ], $overrides);
 }
 }

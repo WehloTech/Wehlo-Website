@@ -1,4 +1,5 @@
-import { Link, Head, usePage } from "@inertiajs/react"; // Import usePage
+import { Link, usePage } from "@inertiajs/react"; // Import usePage
+import SeoHead from "@/components/SeoHead";
 import MainLayout from "@/Layouts/MainLayout";
 import { Dot } from "lucide-react";
 import { motion } from "motion/react";
@@ -137,7 +138,7 @@ export default function Platform() {
 
     return (
         <MainLayout>
-            <Head title="Platform" />
+            <SeoHead />
             <div className="space-y-8">
                 <section>
                     <div className="container max-w-screen-xl px-4 pt-8 mx-auto space-y-8">

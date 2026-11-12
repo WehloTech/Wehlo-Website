@@ -5,23 +5,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title inertia>{{ config('app.name', 'Laravel') }}</title>
-
-    <meta name="description"
-        content="WEHLO is a localized weather, environment, and hydromet monitoring platform providing 24/7 real-time data on temperature, humidity, rainfall, wind, and air quality to support communities, disaster preparedness, and climate resilience.">
-    <meta name="keywords"
-        content="weather monitoring Philippines,WEHLO system,environmental monitoring,hydromet data,real-time weather data,disaster risk management,climate,resilience ,tools,localized, weather, platform,air, quality, monitoring,rainfall, tracking,community, weather ,stations">
-
-    <meta property="og:title" content="WEHLO – Real-Time Weather & Environmental Monitoring System in the Philippines">
-    <meta property="og:description"
-        content="WEHLO is a localized weather, environment, and hydromet monitoring platform providing 24/7 real-time data on temperature, humidity, rainfall, wind, and air quality to support communities, disaster preparedness, and climate resilience.">
-    <meta property="og:image" content="{{ asset('images/metas/thumbnail.webp') }}">
-    <meta property="og:thumbnail" content="{{ asset('images/metas/thumbnail.webp') }}" />
-    <meta property="og:type" content="website">
-    <meta property="og:site_name"
-        content="WEHLO – Real-Time Weather & Environmental Monitoring System in the Philippines" />
-    <meta property="og:locale" content="en_US" />
-
     <link rel="icon" href="{{ asset('images/metas/favicon.ico') }}" type="image/x-icon" />
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/metas/apple-touch-icon.png') }}" />
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/metas/favicon-32x32.png') }}" />
@@ -50,6 +33,31 @@
     @viteReactRefresh
     @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])
     @inertiaHead
+
+    @if (empty($__inertiaSsrResponse))
+        @php
+            $meta = $page['props']['meta'];
+        @endphp
+
+        <title inertia>{{ $meta['title'] }}</title>
+        <meta inertia="description" name="description" content="{{ $meta['description'] }}">
+        <meta inertia="robots" name="robots" content="{{ $meta['robots'] }}">
+        <link inertia="canonical" rel="canonical" href="{{ $meta['canonical'] }}">
+
+        <meta inertia="og:title" property="og:title" content="{{ $meta['title'] }}">
+        <meta inertia="og:description" property="og:description" content="{{ $meta['description'] }}">
+        <meta inertia="og:url" property="og:url" content="{{ $meta['canonical'] }}">
+        <meta inertia="og:type" property="og:type" content="{{ $meta['og_type'] }}">
+        <meta inertia="og:image" property="og:image" content="{{ $meta['og_image'] }}">
+
+        <meta inertia="twitter:card" name="twitter:card" content="summary_large_image">
+        <meta inertia="twitter:title" name="twitter:title" content="{{ $meta['title'] }}">
+        <meta inertia="twitter:description" name="twitter:description" content="{{ $meta['description'] }}">
+        <meta inertia="twitter:image" name="twitter:image" content="{{ $meta['og_image'] }}">
+    @endif
+
+    <meta property="og:site_name" content="WEHLO">
+    <meta property="og:locale" content="en_US">
 </head>
 
 <body class="font-sans antialiased golos-text">
