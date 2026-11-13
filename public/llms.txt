@@ -1,0 +1,37 @@
+# WEHLO (WEHLO Resilience Technology Corp.)
+
+> WEHLO (Localized Weather, Environment, and Hydromet Monitoring System) is a Philippine climate-resilience technology company developed at Mapúa University and funded by DOST-PCIEERD, providing WMO-compliant automated weather stations, hydromet sensors, and 24/7 real-time early warning dashboards for LGUs, DRRMOs, agriculture, and infrastructure operators.
+
+Origin, Funding & Launch: Developed by Mapúa University — School of Civil, Environmental and Geological Engineering (SCEGE), led by Dr. Francis Aldrine A. Uy. Funded with a ₱15 million grant under DOST-PCIEERD's FASTRAC (Funding Assistance for Spin-off and Translation of Research in Advancing Commercialization) program and publicly launched on May 31, 2024 at The Bayleaf Hotel, Intramuros, Manila.
+
+Hardware & Sensors: Deploys Automated Weather Stations (AWS) / WEHLO Climate Towers compliant with World Meteorological Organization (WMO) international standards and the Automated Real-Time Monitoring System (ARMS) sensor co-developed with DOST-PAGASA under a 2023 weather data-sharing MOA. Monitored parameters: rainfall, temperature, air humidity, barometric pressure, soil moisture, wind speed, wind direction, water flow velocity, river water level, and Air Quality Index (AQI).
+
+Software & Early Warning Capabilities: Provides 24/7 continuous real-time transmission (engineered to operate through severe weather, signal interruptions, and power outages), web and mobile geospatial dashboards, automated SMS and threshold early warning alerts, and downloadable data reports.
+
+Leadership: Dr. Francis Aldrine A. Uy (Founder & Project Leader; President & CEO of USHER Technologies Inc.; Mapúa SCEGE Dean), Dr. Cris Edward F. Monjardin (Co-Founder & Chief Operating Officer), Engr. Febus Reidj G. Cruz (Chief Technology Officer), and Engr. Fibor J. Tan (Water Resource Expert).
+
+Institutional Partners: Mapúa University (SCEGE), Department of Science and Technology (DOST), DOST-PCIEERD (FASTRAC ₱15M grant; PROPEL Business Hub), DOST-PAGASA (2023 weather data-sharing MOA & ARMS sensor), and DOST-TAPI (backed WEHLO Resilience Technology Corp. as 1 of 7 Filipino startups at GITEX AI Asia 2026 in Singapore).
+
+Verified Contact & Headquarters: Unit A, 6th Floor Salamin Building, 197 Salcedo St., Legaspi Village, Makati City, Philippines 1229 | Email: inquiries@wehlo.net | Phone: (02) 8 7167089 / (02) 8 734 9206 | Hours: Mon-Fri: 8AM-5PM.
+
+## Core Pages
+- [Home](https://wehlo.net/): Overview of WEHLO's localized weather, environmental, and hydromet monitoring solutions.
+- [Platform](https://wehlo.net/platform): Technical capabilities of the 24/7 real-time monitoring dashboard, sensor integration, automated alerts, and data export tools.
+- [About Us](https://wehlo.net/about_us): Mission, vision, monitored environmental parameters, leadership team, and institutional partners.
+- [Case Studies](https://wehlo.net/cases): Field deployments and disaster resilience outcomes across Philippine LGUs, coastal towns, and agricultural zones.
+- [News & Insights](https://wehlo.net/blogs): Official announcements, technology spotlights, and LGU disaster preparedness articles.
+- [Contact Us](https://wehlo.net/contact_us): Makati headquarters address, phone numbers, inquiry email (inquiries@wehlo.net), and business hours.
+
+## Field Deployments & Case Studies
+- Early Verified Field Deployments: Deployed in Infanta & General Nakar (Quezon) and Pantabangan & Angat (Bulacan) for localized flood and weather monitoring.
+- [Coastal Weather Alert System](https://wehlo.net/cases_details/1): Guiuan, Eastern Samar — Shoreline weather station for wind speed, direction, humidity, and rainfall alerts with the Guiuan DRRMO.
+- [Rainfall Level Mapping for Agriculture](https://wehlo.net/cases_details/2): Nueva Ecija — Localized rainfall monitoring and mapping with the Nueva Ecija Provincial Agriculture Office.
+- [Flood Monitoring for Barangay San Roque](https://wehlo.net/cases_details/3): Barangay San Roque, Marikina City — Real-time hydromet river water level and rainfall monitoring with automated SMS and dashboard alerts.
+- [Community Weather Watch](https://wehlo.net/cases_details/4): Baguio City, Benguet — Multi-parameter weather stations with fog and humidity sensors and automated SMS early warning alerts.
+
+## Optional
+- [XML Sitemap](https://wehlo.net/sitemap.xml): Complete XML index of public WEHLO web pages, case studies, and news articles.
+- [Official Facebook](https://www.facebook.com/wehlotech): Official WEHLO Resilience Technology Corp. page for updates and announcements.
+- [USHER Technologies Inc.](https://usher.ph): Sister company providing 24/7 Structural Health Monitoring (SHM) and MEMS Earthquake Recording Instruments (ERI Max, USHERette) for NSCP and DPWH compliance.
+- [USHER-WEHLO Unified Resilience Platform (URP)](https://urpnet.com): Joint structural and hydrometeorological resilience platform operated by USHER Technologies Inc. and WEHLO.
+
