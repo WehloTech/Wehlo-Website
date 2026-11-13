@@ -1,5 +1,6 @@
 import React from "react";
-import { Head, Link } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
+import SeoHead from "@/components/SeoHead";
 import MainLayout from "@/Layouts/MainLayout"; // Assuming you have a MainLayout component
 import { Users, DollarSign, Activity, BarChart } from "lucide-react"; // Example icons
 
@@ -18,7 +19,7 @@ export default function Dashboards({ auth }) {
     return (
         <MainLayout>
             {/* Set the page title for Inertia */}
-            <Head title="Dashboard" />
+            <SeoHead />
 
             {/* Coming Soon Section */}
             <section className="flex items-center justify-center min-h-[calc(100vh-150px)] bg-white dark:bg-gray-800 shadow-sm rounded-lg">

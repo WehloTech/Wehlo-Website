@@ -1,4 +1,5 @@
-import { Link, Head, usePage } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
+import SeoHead from "@/components/SeoHead";
 import MainLayout from "@/Layouts/MainLayout";
 import { Dot, Search, Calendar } from "lucide-react";
 import BannerSection from "@/components/BannerSection";
@@ -150,7 +151,7 @@ export default function Blogs() {
 
     return (
         <MainLayout>
-            <Head title="Blogs" />
+            <SeoHead />
             <section>
                 <div className="container relative max-w-screen-xl mx-auto">
                     <BannerSection

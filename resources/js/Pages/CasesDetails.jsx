@@ -1,4 +1,5 @@
-import { Link, Head } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
+import SeoHead from "@/components/SeoHead";
 import MainLayout from "@/Layouts/MainLayout";
 import { Dot } from "lucide-react";
 import React from "react";
@@ -18,7 +19,7 @@ export default function CasesDetails({ cases }) {
     ];
     return (
         <MainLayout>
-            <Head title="Cases Study" />
+            <SeoHead />
             <section>
                 <div className="container max-w-screen-xl px-4 pt-8 mx-auto space-y-4">
                     <div className=" rounded-xl">

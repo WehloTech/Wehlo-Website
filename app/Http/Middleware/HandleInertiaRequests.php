@@ -39,6 +39,14 @@ class HandleInertiaRequests extends Middleware
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
             ],
+            'meta' => [
+                'title' => 'WEHLO | Weather & Hydromet Monitoring Philippines',
+                'description' => 'WEHLO provides localized weather, environmental, and hydromet monitoring in the Philippines support preparedness and climate resilience.',
+                'canonical' => $request->url(),
+                'og_type' => 'website',
+                'og_image' => asset('images/metas/thumbnail.webp'),
+                'robots' => 'index, follow',
+            ]
         ];
     }
 }
