@@ -175,6 +175,18 @@ export default function Header() {
                     <ul className="items-center hidden space-x-8 md:flex lg:space-x-8">
                         <li>
                             <Link
+                                href="/weather-stations"
+                                className={clsx(
+                                    (/^\/weather-stations(\?q=.*)?$/.test(url) &&
+                                        "text-blue-600 font-semibold border-b-2 border-blue-700") ||
+                                        "hover:font-bold hover:text-blue-600"
+                                )}
+                            >
+                                Product
+                            </Link>
+                        </li>
+                        <li>
+                            <Link
                                 href="/blogs"
                                 className={clsx(
                                     (/^\/blogs(\?q=.*)?$/.test(url) &&
@@ -276,6 +288,18 @@ export default function Header() {
                                 )}
                             >
                                 Features
+                            </Link>
+                        </li>
+                        <li>
+                            <Link
+                                href="/weather-stations"
+                                className={clsx(
+                                    (/^\/weather-stations(\?q=.*)?$/.test(url) &&
+                                        "text-blue-600 font-semibold border-b-2 border-blue-700") ||
+                                        "hover:font-bold hover:text-blue-600"
+                                )}
+                            >
+                                Product
                             </Link>
                         </li>
                         <li>
