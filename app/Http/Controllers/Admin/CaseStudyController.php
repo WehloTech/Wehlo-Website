@@ -6,6 +6,7 @@ use Inertia\Inertia;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\CaseStudy;
+use App\Support\PublicImageOptimizer;
 
 class CaseStudyController extends Controller
 {
@@ -30,7 +31,7 @@ class CaseStudyController extends Controller
     }
 
 
-    public function store(Request $request)
+    public function store(Request $request, PublicImageOptimizer $imageOptimizer)
     {
         $validated = $request->validate([
             'title' => 'required|string',
@@ -39,15 +40,11 @@ class CaseStudyController extends Controller
             'partner' => 'required|string',
             'duration' => 'required|string',
             'description' => 'required|string',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'image_alt' => 'required|string|max:255',
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:10240'
         ]);
 
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $imageName = time() . '_' . $image->getClientOriginalName();
-            $image->move(public_path('/images/uploads'), $imageName);
-            $validated['image'] = '/images/uploads/' . $imageName;
-        }
+        $validated['image'] = $imageOptimizer->store($request->file('image'));
 
         CaseStudy::create($validated);
 
@@ -60,7 +57,7 @@ class CaseStudyController extends Controller
         return Inertia::render('Admin/CaseStudy/Edit', compact('case_study'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, PublicImageOptimizer $imageOptimizer)
     {
         $validated = $request->validate([
             'title' => 'required|string',
@@ -69,29 +66,26 @@ class CaseStudyController extends Controller
             'partner' => 'required|string',
             'duration' => 'required|string',
             'description' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'image_alt' => $request->hasFile('image')
+                ? 'required|string|max:255'
+                : 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:10240'
         ]);
 
-        // Retrieve the banner
         $case_study = CaseStudy::findOrFail($id);
+        $oldImage = $case_study->image;
 
         if ($request->hasFile('image')) {
-            // Delete old image if it exists
-            if (!empty($case_study->image) && file_exists(public_path($case_study->image))) {
-                unlink(public_path($case_study->image));
-            }
-
-            // Store new image
-            $image = $request->file('image');
-            $imageName = time() . '_' . $image->getClientOriginalName();
-            $image->move(public_path('/images/uploads'), $imageName);
-            $validated['image'] = '/images/uploads/' . $imageName;
+            $validated['image'] = $imageOptimizer->store($request->file('image'));
         } else {
-            // Remove image from validated data so it won't update the database
             unset($validated['image']);
         }
 
         $case_study->update($validated);
+
+        if ($request->hasFile('image') && $oldImage && file_exists(public_path($oldImage))) {
+            unlink(public_path($oldImage));
+        }
 
         return redirect()->route('case_study.index')->with('success', 'Case Study updated successfully.');
     }

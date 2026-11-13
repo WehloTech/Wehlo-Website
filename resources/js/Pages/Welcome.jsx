@@ -158,8 +158,12 @@ export default function Welcome() {
                                             {/* Banner image */}
                                             <img
                                                 className="object-cover w-full h-full"
-                                                src={banner.image}
-                                                alt={banner.title || `WEHLO Banner ${index + 1}`}
+                                                src={banner.image_webp || banner.image}
+                                                alt={
+                                                    banner.image_alt ||
+                                                    banner.title ||
+                                                    `WEHLO Banner ${index + 1}`
+                                                }
                                                 loading={index === 0 ? "eager" : "lazy"}
                                                 fetchPriority={index === 0 ? "high" : "auto"}
                                             />
@@ -421,9 +425,11 @@ export default function Welcome() {
                                                     className="bg-[#e0f3f2] rounded-2xl h-[32rem] flex flex-col overflow-hidden"
                                                 >
                                                     <img
-                                                        src={item.image}
-                                                        alt={item.title}
+                                                        src={item.image_webp || item.image}
+                                                        alt={item.image_alt || item.title || ""}
                                                         className="w-full h-[18rem] object-cover rounded-t-2xl"
+                                                        loading="lazy"
+                                                        decoding="async"
                                                     />
                                                     <div className="flex flex-col justify-between flex-grow p-4">
                                                         <h1 className="text-lg font-bold text-blue-800 leading-snug min-h-[3.5rem] line-clamp-2">
@@ -592,8 +598,10 @@ export default function Welcome() {
                                             <div className="space-y-4">
                                                 <img
                                                     className="rounded-2xl h-[20rem] object-contain w-full"
-                                                    src={item.image}
-                                                    alt={item.title}
+                                                    src={item.image_webp || item.image}
+                                                    alt={item.image_alt || item.title || ""}
+                                                    loading="lazy"
+                                                    decoding="async"
                                                 />
                                                 <div className="space-y-4">
                                                     <div className="flex items-center space-x-2">

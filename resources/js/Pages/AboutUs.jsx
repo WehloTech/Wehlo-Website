@@ -79,16 +79,16 @@ const partnerHeadingVariants = {
 };
 
 const partnerLogos = [
-    "mapua-logo.png",
-    "dost-logo.png",
+    "mapua-logo.webp",
+    "dost-logo.webp",
     "pagasa-logo.svg",
     "pcieerd-logo.png",
-    "tapi-logo.png",
-    "mapua-logo.png",
-    "dost-logo.png",
+    "tapi-logo.webp",
+    "mapua-logo.webp",
+    "dost-logo.webp",
     "pagasa-logo.svg",
     "pcieerd-logo.png",
-    "tapi-logo.png",
+    "tapi-logo.webp",
 ];
 
 const features = [
@@ -322,8 +322,10 @@ export default function AboutUs() {
                             {/* Founder 1 */}
                             <div className="w-full items-center justify-center flex flex-col md:w-1/2 mb-[4rem] md:space-y-12">
                                 <img
-                                    src="/images/About Us/founders/founder_1.png"
+                                    src="/images/About Us/founders/founder_1.webp"
                                     alt="Founder 1"
+                                    loading="lazy"
+                                    decoding="async"
                                 />
                                 <div className="flex flex-col items-center justify-center w-full space-y-2 md:flex-wrap">
                                     <div className="text-2xl font-bold text-center border-b-2 border-gray-300">
@@ -358,9 +360,11 @@ export default function AboutUs() {
                                         className="flex flex-col items-center space-y-6 text-center md:-space-y-[4rem]"
                                     >
                                         <img
-                                            src={`/images/About Us/founders/founder_${founder.id}.png`}
+                                            src={`/images/About Us/founders/founder_${founder.id}.webp`}
                                             className="w-full max-w-xs md:h-[600px] h-[300px] object-contain"
                                             alt={`Founder ${founder.id}`}
+                                            loading="lazy"
+                                            decoding="async"
                                         />
                                         <div className="w-full space-y-3">
                                             <div className="w-full text-2xl font-bold border-b-2">
@@ -512,6 +516,8 @@ export default function AboutUs() {
                                             searchQuery
                                         )} // Alt text can also be highlighted
                                         className="object-contain size-24"
+                                        loading="lazy"
+                                        decoding="async"
                                     />
                                 )
                             )}

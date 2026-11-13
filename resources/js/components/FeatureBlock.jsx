@@ -23,7 +23,7 @@ export default function FeatureBlock({
                 <p>{description}</p>
             </div>
             <div className={`${reverse ? "md:order-1" : "md:order-2"}`}>
-                <img src={image} alt={tag} />
+                <img src={image} alt={tag} loading="lazy" decoding="async" />
             </div>
         </div>
     );

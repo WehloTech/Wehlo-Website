@@ -69,17 +69,17 @@ const features = [
     },
 ];
 const screenshots = [
-    "/images/Platform/platform screenshots/1.png",
-    "/images/Platform/platform screenshots/2.png",
-    "/images/Platform/platform screenshots/3.png",
-    "/images/Platform/platform screenshots/4.png",
-    "/images/Platform/platform screenshots/5.png",
-    "/images/Platform/platform screenshots/6.png",
-    "/images/Platform/platform screenshots/7.png",
-    "/images/Platform/platform screenshots/8.png",
-    "/images/Platform/platform screenshots/9.png",
-    "/images/Platform/platform screenshots/10.png",
-    "/images/Platform/platform screenshots/11.png",
+    "/images/Platform/platform screenshots/1.webp",
+    "/images/Platform/platform screenshots/2.webp",
+    "/images/Platform/platform screenshots/3.webp",
+    "/images/Platform/platform screenshots/4.webp",
+    "/images/Platform/platform screenshots/5.webp",
+    "/images/Platform/platform screenshots/6.webp",
+    "/images/Platform/platform screenshots/7.webp",
+    "/images/Platform/platform screenshots/8.webp",
+    "/images/Platform/platform screenshots/9.webp",
+    "/images/Platform/platform screenshots/10.webp",
+    "/images/Platform/platform screenshots/11.webp",
 ];
 
 export default function Platform() {
@@ -179,6 +179,8 @@ export default function Platform() {
                                                 searchQuery
                                             )}
                                             className="object-contain h-48"
+                                            loading="lazy"
+                                            decoding="async"
                                         />
                                     )
                                 )}
@@ -206,6 +208,8 @@ export default function Platform() {
                                                 searchQuery
                                             )}
                                             className="object-contain h-48"
+                                            loading="lazy"
+                                            decoding="async"
                                         />
                                     )
                                 )}

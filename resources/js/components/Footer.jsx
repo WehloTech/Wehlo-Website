@@ -90,7 +90,7 @@ export default function Footer() {
                         <div>
                             <img
                                 className="object-contain size-24"
-                                src="/images/Homepage/logo header.png"
+                                src="/images/Homepage/logo header.webp"
                                 alt="WEHLO Logo"
                             />
                         </div>

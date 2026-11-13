@@ -6,6 +6,7 @@ use App\Models\News;
 use Inertia\Inertia;
 use App\Models\Category;
 use App\Models\NewsCategory;
+use App\Support\PublicImageOptimizer;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Str;
@@ -35,23 +36,23 @@ class NewsController extends Controller
     }
 
 
-    public function store(Request $request)
+    public function store(Request $request, PublicImageOptimizer $imageOptimizer)
     {
         $validated = $request->validate([
             'title' => 'required|string',
             'location' => 'required|string',
             'date_implemented' => 'required|date',
             'description' => 'required|string',
-            'image' => 'nullable|image',
+            'image_alt' => $request->hasFile('image')
+                ? 'required|string|max:255'
+                : 'nullable|string|max:255',
+            'image' => 'nullable|image|max:10240',
             'categories' => 'array|required',
             'categories.*' => 'exists:category,id',
         ]);
 
         if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $imageName = time() . '_' . $image->getClientOriginalName();
-            $image->move(public_path('/images/uploads'), $imageName);
-            $validated['image'] = '/images/uploads/' . $imageName;
+            $validated['image'] = $imageOptimizer->store($request->file('image'));
         }
 
         // Add slug to validated
@@ -85,29 +86,26 @@ class NewsController extends Controller
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, PublicImageOptimizer $imageOptimizer)
     {
         $validated = $request->validate([
             'title' => 'required|string',
             'location' => 'required|string',
             'date_implemented' => 'required|date',
             'description' => 'required|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image_alt' => $request->hasFile('image')
+                ? 'required|string|max:255'
+                : 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:10240',
             'categories' => 'array|required',
             'categories.*' => 'exists:category,id',
         ]);
 
         $news = News::findOrFail($id);
+        $oldImage = $news->image;
 
         if ($request->hasFile('image')) {
-            if (!empty($news->image) && file_exists(public_path($news->image))) {
-                unlink(public_path($news->image));
-            }
-
-            $image = $request->file('image');
-            $imageName = time() . '_' . $image->getClientOriginalName();
-            $image->move(public_path('/images/uploads'), $imageName);
-            $validated['image'] = '/images/uploads/' . $imageName;
+            $validated['image'] = $imageOptimizer->store($request->file('image'));
         } else {
             unset($validated['image']);
         }
@@ -115,6 +113,10 @@ class NewsController extends Controller
         $validated['slug'] = Str::slug($validated['title'] ?? 'untitled');
 
         $news->update($validated);
+
+        if ($request->hasFile('image') && $oldImage && file_exists(public_path($oldImage))) {
+            unlink(public_path($oldImage));
+        }
 
         // Delete old categories
         NewsCategory::where('news_id', $news->id)->delete();

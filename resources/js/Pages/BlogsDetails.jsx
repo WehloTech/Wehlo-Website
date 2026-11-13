@@ -12,8 +12,8 @@ export default function BlogsDetails({ news }) {
                     <div className=" rounded-xl">
                         <img
                             className="object-contain w-full object-center h-[30rem] rounded-2xl"
-                            src={news.image}
-                            alt=""
+                            src={news.image_webp || news.image}
+                            alt={news.image_alt || news.title || ""}
                         />
                     </div>
 
