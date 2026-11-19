@@ -1,44 +1,394 @@
+import { useState } from "react";
+import { Head, Link, usePage } from "@inertiajs/react";
+import { ChevronDown, ExternalLink } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import MainLayout from "@/Layouts/MainLayout";
 import SeoHead from "@/components/SeoHead";
 import { useHighlightQuery } from "@/hooks/useHighlightQuery";
-import { Link } from "@inertiajs/react";
+import "../../css/weather-stations.css";
+import {
+    awsFaqs,
+    deployments,
+    howItWorksSteps,
+    monitoredParameters,
+    references,
+    sectorUseCases,
+    standardCredentials,
+} from "@/data/weatherStations";
 
-function ImagePlaceholder({ className = "aspect-[16/10]" }) {
+export { awsFaqs };
+
+function ImagePlaceholder({ className = "" }) {
+    return <div className={`ws-placeholder ${className}`} aria-hidden="true" />;
+}
+
+function ScrollEntrance({ children, className = "ws-wrap" }) {
+    const reduceMotion = useReducedMotion();
+
     return (
-        <div
-            className={`flex items-center justify-center w-full border-2 border-dashed rounded-2xl border-slate-300 bg-slate-100 text-slate-500 text-sm font-medium ${className}`}
+        <motion.div
+            className={className}
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={reduceMotion ? { opacity: 1, y: 0 } : undefined}
+            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: reduceMotion ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
         >
-            Image Here
-        </div>
+            {children}
+        </motion.div>
     );
 }
 
 export default function WeatherStations() {
     useHighlightQuery();
+    const { meta = {} } = usePage().props;
+    const reduceMotion = useReducedMotion();
+    const [openFaqs, setOpenFaqs] = useState(() => new Set([0]));
+
+    const canonicalUrl = meta.canonical || "https://wehlo.net/weather-stations";
+    const pageTitle = meta.title || "Automated Weather Stations (AWS) Philippines | WEHLO";
+    const pageDescription =
+        meta.description ||
+        "Deploy WMO-compliant automated weather stations (AWS) in the Philippines. WEHLO delivers 24/7 rainfall, wind, and river monitoring for LGUs and DRRMOs.";
+
+    const schemaGraph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Organization",
+                "@id": "https://wehlo.net/#organization",
+                name: "WEHLO Resilience Technology Corp.",
+                alternateName: "WEHLO",
+                url: "https://wehlo.net",
+                logo: "https://wehlo.net/images/metas/android-chrome-512x512.png",
+                email: "inquiries@wehlo.net",
+                telephone: ["+63-2-8716-7089", "+63-2-8734-9206"],
+                address: {
+                    "@type": "PostalAddress",
+                    streetAddress: "Unit A, 6th Floor Salamin Building, 197 Salcedo St., Legaspi Village",
+                    addressLocality: "Makati City",
+                    addressRegion: "Metro Manila",
+                    postalCode: "1229",
+                    addressCountry: "PH",
+                },
+                sameAs: ["https://www.facebook.com/wehlotech"],
+            },
+            {
+                "@type": "WebSite",
+                "@id": "https://wehlo.net/#website",
+                url: "https://wehlo.net",
+                name: "WEHLO",
+                publisher: { "@id": "https://wehlo.net/#organization" },
+            },
+            {
+                "@type": "WebPage",
+                "@id": `${canonicalUrl}#webpage`,
+                url: canonicalUrl,
+                name: pageTitle,
+                description: pageDescription,
+                inLanguage: "en-PH",
+                isPartOf: { "@id": "https://wehlo.net/#website" },
+                breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
+                mainEntity: { "@id": `${canonicalUrl}#service` },
+            },
+            {
+                "@type": "Service",
+                "@id": `${canonicalUrl}#service`,
+                name: "WEHLO Automated Weather Stations (AWS)",
+                serviceType: "Automated Weather Station Deployment and Hydrometeorological Monitoring",
+                description: pageDescription,
+                provider: { "@id": "https://wehlo.net/#organization" },
+                areaServed: {
+                    "@type": "Country",
+                    name: "Philippines",
+                },
+                audience: [
+                    { "@type": "Audience", audienceType: "Local government units (LGUs) and DRRMOs" },
+                    { "@type": "Audience", audienceType: "Agriculture and irrigation offices" },
+                    { "@type": "Audience", audienceType: "Coastal and flood-prone communities" },
+                    { "@type": "Audience", audienceType: "Universities and climate researchers" },
+                    { "@type": "Audience", audienceType: "WEHLO for EVERY JUAN sponsors" },
+                ],
+                hasOfferCatalog: {
+                    "@type": "OfferCatalog",
+                    name: "WEHLO Automated Weather Station Deployment Options",
+                    itemListElement: [
+                        {
+                            "@type": "Offer",
+                            itemOffered: {
+                                "@type": "Service",
+                                name: "Direct LGU and Institutional Procurement",
+                                description:
+                                    "Direct automated weather station deployment aligned with RA 10121 LDRRMF guidelines and RA 12009 procurement rules.",
+                            },
+                        },
+                        {
+                            "@type": "Offer",
+                            itemOffered: {
+                                "@type": "Service",
+                                name: "WEHLO for EVERY JUAN Subsidized Sponsorship",
+                                description:
+                                    "Subsidized automated weather station sponsorship for vulnerable Philippine municipalities, with host LGU site maintenance and web portal access.",
+                            },
+                        },
+                    ],
+                },
+            },
+            {
+                "@type": "BreadcrumbList",
+                "@id": `${canonicalUrl}#breadcrumb`,
+                itemListElement: [
+                    {
+                        "@type": "ListItem",
+                        position: 1,
+                        name: "Home",
+                        item: "https://wehlo.net/",
+                    },
+                    {
+                        "@type": "ListItem",
+                        position: 2,
+                        name: "Automated Weather Stations",
+                        item: canonicalUrl,
+                    },
+                ],
+            },
+        ],
+    };
+
+    const toggleFaq = (index) => {
+        setOpenFaqs((current) => {
+            const next = new Set(current);
+            if (next.has(index)) {
+                next.delete(index);
+            } else {
+                next.add(index);
+            }
+            return next;
+        });
+    };
 
     return (
         <MainLayout>
             <SeoHead />
-            <div className="container max-w-screen-xl px-4 py-10 mx-auto space-y-12">
-                {/* Hero Scaffold */}
-                <section className="grid items-center gap-8 md:grid-cols-2">
-                    <div className="space-y-4">
-                        <h1 className="text-3xl font-bold text-slate-900 md:text-4xl">
-                            Automated Weather Stations (AWS)
-                        </h1>
-                        <p className="text-base text-slate-600">
-                            Lorem ipsum dolor, sit amet consectetur adipisicing elit. Tenetur doloribus, recusandae tempore non quibusdam exercitationem debitis dolores ducimus nesciunt, velit consequuntur dolore beatae hic dolorem labore ipsum qui quo nihil.
-                        </p>
-                        <div className="pt-2">
-                            <Link
-                                href="/contact_us"
-                                className="inline-block px-6 py-3 text-sm font-semibold text-white transition bg-blue-700 rounded-lg hover:bg-blue-800"
-                            >
-                                Request a Demo
-                            </Link>
+            <Head>
+                <script
+                    head-key="ld-json-weather-stations"
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify(schemaGraph).replace(/</g, "\\u003c"),
+                    }}
+                />
+            </Head>
+            <div className="ws-page">
+                <section className="ws-hero" aria-labelledby="aws-title" data-enter>
+                    <div className="ws-wrap">
+                        <div className="ws-hero-head">
+                            <h1 id="aws-title">Automated weather stations (AWS) <span>for Philippine communities</span></h1>
+                            <div className="ws-hero-intro">
+                                <p>WEHLO builds solar-powered weather stations across the Philippines. Their 24/7 rainfall, temperature, wind, and river readings help local governments, farms, and researchers act early.</p>
+                                <Link href="/contact_us" className="ws-button">Request a Demo</Link>
+                            </div>
+                            <ImagePlaceholder className="ws-hero-media" />
                         </div>
                     </div>
-                    <ImagePlaceholder />
+                </section>
+
+                <section className="ws-section ws-overview" aria-labelledby="aws-overview">
+                    <ScrollEntrance className="ws-wrap">
+                        <h2 id="aws-overview">How an automated weather station works</h2>
+                        <div className="ws-overview-grid">
+                            <div className="ws-prose">
+                                <p>Rain can flood one barangay while a neighboring town stays dry. Each WEHLO AWS runs on its own and adds barangay-level weather and water readings to regional forecasts.</p>
+                                <ol className="ws-steps">
+                                    {howItWorksSteps.map((step) => (
+                                        <li key={step.title} className="ws-step">
+                                            <div>
+                                                <h3>{step.title}</h3>
+                                                <p>{step.detail}</p>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </div>
+                            {/* Field installation photograph slot. */}
+                            <ImagePlaceholder className="ws-overview-media" />
+                        </div>
+                    </ScrollEntrance>
+                </section>
+
+                <section className="ws-section ws-standards" aria-labelledby="aws-standards">
+                    <ScrollEntrance className="ws-wrap">
+                        <h2 id="aws-standards">Built to international standards with DOST-PAGASA</h2>
+                        <div className="ws-standards-grid">
+                            <div className="ws-prose">
+                                <p>Every WEHLO station follows World Meteorological Organization observation standards for sensor accuracy, placement, and automated data checks, so local readings stay reliable for emergency planning.</p>
+                                <p>Under a 2023 weather data-sharing agreement with DOST-PAGASA and Mapúa University, each AWS unit uses an upgraded weather sensor co-developed with PAGASA. Backed by a PHP 15 million DOST research grant and launched in May 2024, the network is now operated by WEHLO Resilience Technology Corp.</p>
+                                <dl className="ws-spec-list">
+                                    {standardCredentials.map((item) => (
+                                        <div key={item.label} className="ws-spec-row">
+                                            <dt>{item.label}</dt>
+                                            <dd>{item.value}</dd>
+                                        </div>
+                                    ))}
+                                </dl>
+                                <Link href="/about_us" className="ws-link ws-text-link">Meet the WEHLO engineering team and partners</Link>
+                            </div>
+                            {/* Station hardware and sensor detail photograph slot. */}
+                            <ImagePlaceholder className="ws-standards-media" />
+                        </div>
+                    </ScrollEntrance>
+                </section>
+
+                <section className="ws-section ws-parameters" aria-labelledby="aws-parameters">
+                    <ScrollEntrance className="ws-wrap">
+                        <div className="ws-section-head">
+                            <h2 id="aws-parameters">Nine weather, soil, and water measurements</h2>
+                            <p>Each AWS tracks seven core weather and soil measurements, with optional river (hydromet) readings for water level and flow velocity, plus upland fog sensors for highland sites.</p>
+                        </div>
+                        <ol className="ws-parameter-list">
+                            {monitoredParameters.map((item) => (
+                                <li key={item.name} className="ws-parameter">
+                                    <h3>
+                                        <span>{item.name}</span>
+                                        {item.optional && <span className="ws-parameter-optional">Optional</span>}
+                                    </h3>
+                                    <p>{item.detail}</p>
+                                </li>
+                            ))}
+                        </ol>
+                    </ScrollEntrance>
+                </section>
+
+                <section className="ws-section ws-sectors" aria-labelledby="aws-sectors">
+                    <ScrollEntrance className="ws-wrap">
+                        <div className="ws-section-head">
+                            <h2 id="aws-sectors">Built for local governments, farms, and researchers</h2>
+                            <p>Every station feeds the <Link href="/platform" className="ws-link">WEHLO Platform</Link>. Teams get live station maps, automatic SMS alerts when readings cross set limits, and downloadable reports on desktop or mobile.</p>
+                        </div>
+                        <div className="ws-sector-grid">
+                            {sectorUseCases.map((sector) => (
+                                <article key={sector.title} className="ws-sector">
+                                    <h3>{sector.title}</h3>
+                                    <p>{sector.description}</p>
+                                    <Link href={sector.linkHref} className="ws-link ws-text-link">{sector.linkLabel}</Link>
+                                </article>
+                            ))}
+                        </div>
+                    </ScrollEntrance>
+                </section>
+
+                <section className="ws-section ws-deployments" aria-labelledby="aws-deployments">
+                    <ScrollEntrance className="ws-wrap ws-deployment-grid">
+                        <div className="ws-deployment-intro">
+                            <h2 id="aws-deployments">Where WEHLO stations run across the Philippines</h2>
+                            <p>Starting with early sites in Quezon, Nueva Ecija, and Bulacan, WEHLO stations now serve coastal towns, farms, urban rivers, and highland communities across Luzon and the Visayas.</p>
+                            <div className="ws-deploy-paths">
+                                <div className="ws-deploy-path">
+                                    <h3>Direct local government purchase</h3>
+                                    <p>Cities, municipalities, and agencies can purchase stations using their local disaster fund (RA 10121 / LDRRMF) under public procurement rules (RA 12009).</p>
+                                </div>
+                                <div className="ws-deploy-path">
+                                    <h3>Community sponsorship</h3>
+                                    <p>Through <Link href="/blogs_details/introducing-wehlo-for-every-juan" className="ws-link">WEHLO for EVERY JUAN</Link>, private companies, civic groups, alumni, or individuals sponsor a subsidized station for a partner town.</p>
+                                </div>
+                            </div>
+                            {/* Deployment context photograph slot. */}
+                            <ImagePlaceholder className="ws-deployment-media" />
+                        </div>
+                        <ul className="ws-deployment-list">
+                            {deployments.map((site) => (
+                                <li key={site.location} className="ws-deployment">
+                                    <h3>{site.location}</h3>
+                                    <p>{site.focus}</p>
+                                    {site.href && <Link href={site.href} className="ws-link ws-text-link">{site.linkLabel}</Link>}
+                                </li>
+                            ))}
+                        </ul>
+                    </ScrollEntrance>
+                </section>
+
+                <section className="ws-section ws-faq" aria-labelledby="aws-faq">
+                    <ScrollEntrance className="ws-wrap ws-faq-grid">
+                        <div className="ws-faq-intro">
+                            <h2 id="aws-faq">Automated weather station FAQs</h2>
+                            <p>For local governments, disaster offices, agriculture teams, and sponsors.</p>
+                        </div>
+                        <div className="ws-faq-list">
+                            {awsFaqs.map((faq, index) => {
+                                const isOpen = openFaqs.has(index);
+                                return (
+                                    <div key={faq.question} className="ws-faq-item">
+                                        <h3>
+                                            <button type="button" id={`aws-question-${index}`} aria-expanded={isOpen} aria-controls={`aws-answer-${index}`} onClick={() => toggleFaq(index)} className="ws-faq-question">
+                                                <span>{faq.question}</span><ChevronDown aria-hidden="true" />
+                                            </button>
+                                        </h3>
+                                        <motion.div
+                                            id={`aws-answer-${index}`}
+                                            aria-labelledby={`aws-question-${index}`}
+                                            aria-hidden={!isOpen}
+                                            inert={isOpen ? undefined : ""}
+                                            className="ws-faq-panel"
+                                            initial={false}
+                                            animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
+                                            transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
+                                        >
+                                            <div className="ws-faq-answer">
+                                                {faq.answer.split("\n\n").map((paragraph, pIndex) => (
+                                                    <p key={pIndex}>{paragraph}</p>
+                                                ))}
+                                            </div>
+                                        </motion.div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </ScrollEntrance>
+                </section>
+
+                <section className="ws-close" aria-labelledby="aws-contact">
+                    <ScrollEntrance className="ws-wrap">
+                        <h2 id="aws-contact">Plan your community's weather station</h2>
+                        <div className="ws-close-bottom">
+                            <p>Talk to our Makati City team for site specifications, local government procurement guides, or WEHLO for EVERY JUAN sponsorship details.</p>
+                            <Link href="/contact_us" className="ws-button">Request a Demo</Link>
+                        </div>
+                    </ScrollEntrance>
+                </section>
+
+                <section className="ws-references" aria-labelledby="aws-references">
+                    <ScrollEntrance className="ws-wrap">
+                        <details className="ws-reference-disclosure">
+                            <summary className="ws-reference-toggle">
+                                <h2 id="aws-references">Background and official sources</h2>
+                                <span className="ws-reference-meta">
+                                    <span>{references.length} sources</span>
+                                    <ChevronDown aria-hidden="true" />
+                                </span>
+                            </summary>
+                            <div className="ws-reference-content">
+                                <p>Weather context, development history, and the standards, advisories, legislation, and reports supporting this page.</p>
+                                <div className="ws-prose mb-8">
+                                    <h3>Philippine weather context</h3>
+                                    <p>In the Philippines, an average of 20 tropical cyclones enter the Philippine Area of Responsibility each year. Eight or nine cross the country, and nearly 70% develop from July through October. Alongside the Southwest Monsoon (Habagat) and El Niño and La Niña cycles (including PAGASA's 2026 El Niño Advisories No. 1 to 6 through November 3, 2026, during an active Very Strong El Niño), heavy rain can flood one watershed while a neighboring town stays dry. Local AWS units bridge the gap between regional forecasts and barangay-level conditions.</p>
+                                    <p>National networks led by DOST-PAGASA (including PANaHON under RA 10692) and DOST-ASTI's PhilSensors network provide nationwide coverage. Dedicated LGU and enterprise stations add dense, localized measurements for floodplains, upland roads, ports, and farmland.</p>
+                                    <h3>Development and institutional background</h3>
+                                    <p>WEHLO started at Mapúa University's School of Civil, Environmental, and Geological Engineering (SCEGE) under project leader Dr. Francis Aldrine A. Uy. Backed by a PHP 15 million grant through DOST-PCIEERD's FASTRAC program and launched publicly on May 31, 2024, the system is now operated commercially by WEHLO Resilience Technology Corp.</p>
+                                    <p>In 2026, DOST-TAPI selected WEHLO among seven Philippine AI startups for GITEX AI Asia in Singapore, and the joint USHER-WEHLO Unified Resilience Platform received a PHP 250,000 innovation grant at the 2026 Presidential Filipinnovation Awards.</p>
+                                    <p>Third-party reports verify the early sites in Infanta and General Nakar (Quezon), Pantabangan (Nueva Ecija), and Angat (Bulacan). Published case studies cover Guiuan (Eastern Samar), Nueva Ecija, Barangay San Roque (Marikina City), and Baguio City (Benguet).</p>
+                                </div>
+                                <ol className="ws-reference-list">
+                                    {references.map((ref) => (
+                                        <li key={ref.url}>
+                                            <span className="ws-reference-publisher">{ref.publisher}</span>{" "}
+                                            <span>({ref.date}). </span>
+                                            <a href={ref.url} target="_blank" rel="noopener noreferrer" className="ws-link">{ref.title}<ExternalLink aria-hidden="true" /></a>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </div>
+                        </details>
+                    </ScrollEntrance>
                 </section>
             </div>
         </MainLayout>

@@ -122,8 +122,9 @@ class PageController extends Controller
     {
         return Inertia::render('WeatherStations', [
             'meta' => $this->pageMeta([
-                'title' => 'AWS Philippines: Automated Weather Station | WEHLO',
-                'description' => 'Deploy WMO-compliant automated weather stations in the Philippines. WEHLO AWS delivers 24/7 hyperlocal rainfall, wind, and river telemetry for LGUs and DRRMOs.',
+                'title' => 'Automated Weather Stations (AWS) Philippines | WEHLO',
+                'description' => 'Deploy WMO-compliant automated weather stations (AWS) in the Philippines. WEHLO delivers 24/7 rainfall, wind, and river monitoring for LGUs and DRRMOs.',
+                'canonical' => 'https://wehlo.net/weather-stations',
             ]),
         ]);
     }
@@ -401,20 +402,20 @@ With a focus on safety, awareness, and sustainability, we aim to support disaste
                 ]
             ],
             'weather-stations' => [
-                'main_title' => 'Automated Weather Station (AWS) Philippines',
+                'main_title' => 'Automated Weather Stations (AWS) Philippines',
                 'url' => '/weather-stations',
                 'sections' => [
                     [
                         'subtitle' => 'WEHLO Automated Weather Stations',
-                        'content' => 'WMO-compliant Automated Weather Stations (AWS) and WEHLO Climate Towers delivering 24/7 hyperlocal weather, environmental, and hydromet monitoring across the Philippines.'
+                        'content' => 'WMO-compliant Automated Weather Stations (AWS) delivering 24/7 local weather, environmental, and hydromet monitoring across the Philippines.'
                     ],
                     [
                         'subtitle' => 'DOST-PAGASA ARMS & Monitored Parameters',
-                        'content' => 'Integrates the ARMS sensor co-developed with DOST-PAGASA to monitor rainfall, temperature, air humidity, barometric pressure, soil moisture, wind speed, wind direction, water flow velocity, river water level, and AQI.'
+                        'content' => 'Integrates the ARMS sensor co-developed with DOST-PAGASA to monitor rainfall, air temperature, air humidity, barometric pressure, wind speed, wind direction, soil moisture, and optional river water level, water flow velocity, and upland fog.'
                     ],
                     [
                         'subtitle' => 'LGU Procurement & WEHLO for EVERY JUAN',
-                        'content' => 'Deployment options for Philippine LGUs, DRRMOs, agriculture offices, researchers, and private sponsors under RA 10121 and WEHLO for EVERY JUAN.'
+                        'content' => 'Deployment options for Philippine LGUs, DRRMOs, agriculture offices, researchers, and private sponsors under RA 10121, NDRRMC-DBM-DILG JMC No. 2013-1, RA 12009, and WEHLO for EVERY JUAN.'
                     ],
                 ]
             ],
