@@ -141,27 +141,26 @@ export const deployments = [
     },
 ];
 
-// Placeholder FAQ entries until finalized answers are supplied.
 export const awsFaqs = [
     {
-        question: "Placeholder question 1",
-        answer: "Placeholder answer 1",
+        question: "What makes a weather station automated?",
+        answer: "Weather sensors connect to an onboard data logger that records readings on a set schedule and transmits them over cellular or radio links.\n\nManual stations rely on a person visiting the site at fixed hours. An automated station keeps logging through typhoons and heavy rain when roads are unsafe to travel.",
     },
     {
-        question: "Placeholder question 2",
-        answer: "Placeholder answer 2",
+        question: "Why install local stations if regional forecasts already exist?",
+        answer: "Regional forecasts track broad weather systems across provinces, while hills and river valleys shift rainfall over short distances.\n\nRainfall totals can vary sharply between neighboring barangays during the same storm. Local stations capture ground-level readings inside a municipal boundary so disaster offices and farmers see conditions in their own area.",
     },
     {
-        question: "Placeholder question 3",
-        answer: "Placeholder answer 3",
+        question: "Can one station monitor both weather and river flood levels?",
+        answer: "Yes. Alongside standard instruments for rainfall, temperature, humidity, air pressure, and wind, a station can carry soil moisture sensors for farms and steep slopes.\n\nSites near rivers or mountain roads can also add sensors for river water level, flow speed, or fog so one mast tracks both weather and flood risk.",
     },
     {
-        question: "Placeholder question 4",
-        answer: "Placeholder answer 4",
+        question: "What standards govern AWS placement and reading accuracy?",
+        answer: "The World Meteorological Organization publishes international rules for automated weather stations in its Guide to Instruments and Methods of Observation (WMO-No. 8).\n\nThose guidelines specify mounting heights, clear distance from buildings and trees, radiation shielding, calibration checks, and automated data validation. Following them keeps local measurements comparable with national weather networks.",
     },
     {
-        question: "Placeholder question 5",
-        answer: "Placeholder answer 5",
+        question: "How can Philippine local governments fund and procure an AWS?",
+        answer: "Local government units can use their Local Disaster Risk Reduction and Management Fund (LDRRMF) to buy early warning and weather monitoring equipment under Republic Act No. 10121 and NDRRMC-DBM-DILG Joint Memorandum Circular No. 2013-1.\n\nLGUs procure station hardware and monitoring services under Republic Act No. 12009 (New Government Procurement Act) and its Implementing Rules and Regulations.",
     },
 ];
 
