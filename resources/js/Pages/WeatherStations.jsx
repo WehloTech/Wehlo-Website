@@ -16,10 +16,60 @@ import {
     standardCredentials,
 } from "@/data/weatherStations";
 
-export { awsFaqs };
+const stationImages = {
+    hero: {
+        src: "/images/weather-stations/aws-hero-mast.jpg",
+        alt: "WEHLO automated weather station sensor mast mounted under a clear Philippine sky",
+        width: 1024,
+        height: 555,
+        loading: "eager",
+        fetchPriority: "high",
+        decoding: "sync",
+    },
+    overview: {
+        src: "/images/weather-stations/aws-unit-overview.webp",
+        alt: "Complete solar-powered WEHLO automated weather station unit showing wind sensors, data logger enclosure, solar panel, and mounting frame",
+        width: 447,
+        height: 559,
+        loading: "lazy",
+        fetchPriority: "auto",
+        decoding: "async",
+    },
+    standards: {
+        src: "/images/weather-stations/aws-standards-mast.jpg",
+        alt: "Elevated WEHLO automated weather station mast and top sensor crossbar installed for WMO-compliant meteorological monitoring under overcast skies",
+        width: 576,
+        height: 1024,
+        loading: "lazy",
+        fetchPriority: "auto",
+        decoding: "async",
+    },
+};
 
-function ImagePlaceholder({ className = "" }) {
-    return <div className={`ws-placeholder ${className}`} aria-hidden="true" />;
+export { awsFaqs, stationImages };
+
+function StationImage({ image, className = "" }) {
+    const [failed, setFailed] = useState(false);
+
+    if (!image?.src || failed) {
+        return <div className={`ws-placeholder ${className}`} aria-hidden="true" />;
+    }
+
+    return (
+        <div className={`ws-media ${className}`}>
+            <img
+                src={image.src}
+                alt={image.alt}
+                width={image.width}
+                height={image.height}
+                loading={image.loading || "lazy"}
+                fetchPriority={image.fetchPriority || "auto"}
+                decoding={image.decoding || "async"}
+                onError={() => setFailed(true)}
+                className="ws-media-img"
+            />
+        </div>
+    );
 }
 
 function ScrollEntrance({ children, className = "ws-wrap" }) {
@@ -185,10 +235,10 @@ export default function WeatherStations() {
                         <div className="ws-hero-head">
                             <h1 id="aws-title">Automated weather stations (AWS) <span>for Philippine communities</span></h1>
                             <div className="ws-hero-intro">
-                                <p>WEHLO builds solar-powered weather stations across the Philippines. Their 24/7 rainfall, temperature, wind, and river readings help local governments, farms, and researchers act early.</p>
+                                <p>WEHLO builds solar-powered weather stations across the Philippines. Their hyper localized 24/7 rainfall, temperature, wind, and river readings help local governments, farms, and researchers act early.</p>
                                 <Link href="/contact_us" className="ws-button">Request a Demo</Link>
                             </div>
-                            <ImagePlaceholder className="ws-hero-media" />
+                            <StationImage image={stationImages.hero} className="ws-hero-media" />
                         </div>
                     </div>
                 </section>
@@ -211,7 +261,7 @@ export default function WeatherStations() {
                                 </ol>
                             </div>
                             {/* Field installation photograph slot. */}
-                            <ImagePlaceholder className="ws-overview-media" />
+                            <StationImage image={stationImages.overview} className="ws-overview-media" />
                         </div>
                     </ScrollEntrance>
                 </section>
@@ -221,7 +271,7 @@ export default function WeatherStations() {
                         <h2 id="aws-standards">Built to international standards with DOST-PAGASA</h2>
                         <div className="ws-standards-grid">
                             <div className="ws-prose">
-                                <p>Every WEHLO station follows World Meteorological Organization observation standards for sensor accuracy, placement, and automated data checks, so local readings stay reliable for emergency planning.</p>
+                                <p>Every WEHLO station follows World Meteorological Organization observation standards for sensor accuracy, placement, and automated data checks, with PAGASA and national meteorological laboratory calibrated sensors so local readings stay reliable for emergency planning.</p>
                                 <p>Under a 2023 weather data-sharing agreement with DOST-PAGASA and Mapúa University, each AWS unit uses an upgraded weather sensor co-developed with PAGASA. Backed by a PHP 15 million DOST research grant and launched in May 2024, the network is now operated by WEHLO Resilience Technology Corp.</p>
                                 <dl className="ws-spec-list">
                                     {standardCredentials.map((item) => (
@@ -234,7 +284,7 @@ export default function WeatherStations() {
                                 <Link href="/about_us" className="ws-link ws-text-link">Meet the WEHLO engineering team and partners</Link>
                             </div>
                             {/* Station hardware and sensor detail photograph slot. */}
-                            <ImagePlaceholder className="ws-standards-media" />
+                            <StationImage image={stationImages.standards} className="ws-standards-media" />
                         </div>
                     </ScrollEntrance>
                 </section>
@@ -292,8 +342,7 @@ export default function WeatherStations() {
                                     <p>Through <Link href="/blogs_details/introducing-wehlo-for-every-juan" className="ws-link">WEHLO for EVERY JUAN</Link>, private companies, civic groups, alumni, or individuals sponsor a subsidized station for a partner town.</p>
                                 </div>
                             </div>
-                            {/* Deployment context photograph slot. */}
-                            <ImagePlaceholder className="ws-deployment-media" />
+                            {/* Future interactive Philippines deployment map slot. */}
                         </div>
                         <ul className="ws-deployment-list">
                             {deployments.map((site) => (
