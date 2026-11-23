@@ -18,37 +18,28 @@ import {
 
 const stationImages = {
     hero: {
-        src: "insert image path here",
-        alt: "",
-        width: 1200,
-        height: 900,
+        src: "/images/weather-stations/aws-hero-mast.jpg",
+        alt: "WEHLO automated weather station sensor mast mounted under a clear Philippine sky",
+        width: 1024,
+        height: 555,
         loading: "eager",
         fetchPriority: "high",
         decoding: "sync",
     },
     overview: {
-        src: "insert image path here",
-        alt: "",
-        width: 1200,
-        height: 900,
+        src: "/images/weather-stations/aws-unit-overview.webp",
+        alt: "Complete solar-powered WEHLO automated weather station unit showing wind sensors, data logger enclosure, solar panel, and mounting frame",
+        width: 447,
+        height: 559,
         loading: "lazy",
         fetchPriority: "auto",
         decoding: "async",
     },
     standards: {
-        src: "insert image path here",
-        alt: "",
-        width: 1200,
-        height: 960,
-        loading: "lazy",
-        fetchPriority: "auto",
-        decoding: "async",
-    },
-    deployment: {
-        src: "insert image path here",
-        alt: "",
-        width: 1200,
-        height: 900,
+        src: "/images/weather-stations/aws-standards-mast.jpg",
+        alt: "Elevated WEHLO automated weather station mast and top sensor crossbar installed for WMO-compliant meteorological monitoring under overcast skies",
+        width: 576,
+        height: 1024,
         loading: "lazy",
         fetchPriority: "auto",
         decoding: "async",
@@ -351,8 +342,7 @@ export default function WeatherStations() {
                                     <p>Through <Link href="/blogs_details/introducing-wehlo-for-every-juan" className="ws-link">WEHLO for EVERY JUAN</Link>, private companies, civic groups, alumni, or individuals sponsor a subsidized station for a partner town.</p>
                                 </div>
                             </div>
-                            {/* Deployment context photograph slot. */}
-                            <StationImage image={stationImages.deployment} className="ws-deployment-media" />
+                            {/* Future interactive Philippines deployment map slot. */}
                         </div>
                         <ul className="ws-deployment-list">
                             {deployments.map((site) => (
