@@ -5,52 +5,52 @@ export const monitoredParameters = [
     },
     {
         name: "Air Temperature",
-        detail: "Tracks local heat and cold spikes for health advisories, frost watch, and crop planning.",
+        detail: "Tracks local heat and cold spikes for advisories and crop planning.",
     },
     {
         name: "Air Humidity",
-        detail: "Measures moisture in the air for storm tracking, fog watch, and heat index estimates.",
+        detail: "Measures atmospheric moisture for storm tracking, fog watch, and heat index.",
     },
     {
         name: "Barometric Pressure",
-        detail: "Spots drops in air pressure that signal approaching low-pressure areas and tropical cyclones.",
+        detail: "Detects pressure drops signaling approaching low-pressure areas and cyclones.",
     },
     {
         name: "Wind Speed",
-        detail: "Measures sustained winds and gusts during monsoons and typhoons for coastal and structural safety.",
+        detail: "Logs sustained winds and gusts during monsoons and typhoons.",
     },
     {
         name: "Wind Direction",
-        detail: "Tracks wind shifts across valleys, shorelines, and city corridors.",
+        detail: "Tracks wind shifts across valleys, shorelines, and urban corridors.",
     },
     {
         name: "Soil Moisture",
-        detail: "Measures how soaked the ground is to guide farm irrigation and spot landslide-prone slopes.",
+        detail: "Measures ground saturation to guide farm irrigation and landslide watch.",
     },
     {
         name: "River Water Level",
         optional: true,
-        detail: "Tracks rising rivers and streams in real time so flood-prone communities can evacuate earlier.",
+        detail: "Tracks rising rivers in real time for earlier flood evacuation.",
     },
     {
         name: "Water Flow Velocity",
         optional: true,
-        detail: "Measures how fast streams and rivers are moving to gauge flood runoff during heavy rain.",
+        detail: "Measures river flow speed to gauge flood runoff during heavy rain.",
     },
 ];
 
 export const howItWorksSteps = [
     {
         title: "Measure on site",
-        detail: "Field sensors track rain, wind, temperature, soil moisture, and rising rivers around the clock without manual checks.",
+        detail: "Sensors log rain, wind, temperature, soil moisture, and river levels around the clock.",
     },
     {
-        title: "Check and store",
-        detail: "An onboard unit verifies each reading and saves a local copy even when mobile signal drops.",
+        title: "Verify and store locally",
+        detail: "An onboard logger checks each reading and saves a copy if signal drops.",
     },
     {
-        title: "Send live on solar power",
-        detail: "Solar panels and battery backup keep the station running while cellular or wireless links send updates to the WEHLO Platform.",
+        title: "Transmit on solar power",
+        detail: "Solar panels and backup batteries power live updates to the WEHLO Platform.",
     },
 ];
 
@@ -65,102 +65,102 @@ export const standardCredentials = [
     },
     {
         label: "Research origin",
-        value: "Mapúa University civil and environmental engineering, PHP 15M DOST-PCIEERD FASTRAC grant (May 2024)",
+        value: "Mapúa University, PHP 15M DOST-PCIEERD grant (May 2024)",
     },
     {
-        label: "Commercial operator",
+        label: "Operator",
         value: "WEHLO Resilience Technology Corp.",
     },
 ];
 
 export const sectorUseCases = [
     {
-        title: "Local governments and disaster offices (LGUs & DRRMOs)",
+        title: "LGUs & DRRMOs",
         description:
-            "Municipal, city, and provincial disaster teams track local rainfall and rising rivers within their own boundaries, adding barangay-level detail to regional forecasts.",
+            "Track barangay-level rainfall and rising rivers within municipal boundaries.",
         linkHref: "/cases",
-        linkLabel: "See local government case studies",
+        linkLabel: "LGU case studies",
     },
     {
-        title: "Agriculture and irrigation offices",
+        title: "Agriculture & irrigation",
         description:
-            "Provincial agriculture offices and farming groups use local rain, soil moisture, temperature, and humidity records to time planting, plan irrigation in dry spells, and cut crop losses.",
+            "Use local rain, soil moisture, and heat logs to time planting and irrigation.",
         linkHref: "/cases_details/2",
-        linkLabel: "Read Nueva Ecija study",
+        linkLabel: "Nueva Ecija study",
     },
     {
-        title: "Coastal and flood-prone communities",
+        title: "Coastal & flood-prone communities",
         description:
-            "Coastal towns and riverside barangays pair wind, rain, and river-level sensors with automatic SMS and dashboard alerts when conditions turn dangerous.",
+            "Pair wind, rain, and river sensors with automated SMS flood warnings.",
         linkHref: "/cases_details/3",
-        linkLabel: "Read Marikina flood study",
+        linkLabel: "Marikina flood study",
     },
     {
-        title: "Universities and climate researchers",
+        title: "Universities & researchers",
         description:
-            "Schools and engineering teams export continuous station records for watershed studies, local climate research, and student projects.",
+            "Export continuous station logs for watershed and local climate studies.",
         linkHref: "/platform",
-        linkLabel: "Explore the data platform",
+        linkLabel: "WEHLO Platform",
     },
 ];
 
 export const deployments = [
     {
         location: "Infanta & General Nakar, Quezon",
-        focus: "Localized flood and weather monitoring installed during the 2024 DOST-PCIEERD rollout.",
+        focus: "Localized flood and weather monitoring (2024 DOST rollout).",
         href: null,
     },
     {
-        location: "Pantabangan (Nueva Ecija) & Angat (Bulacan)",
-        focus: "Watershed and reservoir weather tracking from the early field rollout.",
+        location: "Pantabangan & Angat",
+        focus: "Watershed and reservoir tracking in Nueva Ecija and Bulacan.",
         href: null,
     },
     {
         location: "Guiuan, Eastern Samar",
-        focus: "Shoreline wind, humidity, and heavy rainfall tracking with the Guiuan disaster office (DRRMO).",
+        focus: "Shoreline wind, humidity, and heavy rain with Guiuan DRRMO.",
         href: "/cases_details/1",
-        linkLabel: "Read Guiuan coastal case study",
+        linkLabel: "Case study",
     },
     {
         location: "Nueva Ecija",
-        focus: "Provincial rainfall mapping with the Nueva Ecija Provincial Agriculture Office.",
+        focus: "Provincial rainfall mapping with the Agriculture Office.",
         href: "/cases_details/2",
-        linkLabel: "Read Nueva Ecija rainfall case study",
+        linkLabel: "Case study",
     },
     {
-        location: "Barangay San Roque, Marikina City",
-        focus: "Real-time river water level and rainfall alerts tied to community SMS warnings.",
+        location: "Brgy. San Roque, Marikina City",
+        focus: "Real-time river water level and community SMS flood alerts.",
         href: "/cases_details/3",
-        linkLabel: "Read Marikina flood case study",
+        linkLabel: "Case study",
     },
     {
         location: "Baguio City, Benguet",
-        focus: "Upland weather stations with fog and humidity sensors for local mountain advisories.",
+        focus: "Upland stations with highland fog and humidity sensors.",
         href: "/cases_details/4",
-        linkLabel: "Read Baguio upland weather case study",
+        linkLabel: "Case study",
     },
 ];
 
 export const awsFaqs = [
     {
         question: "What makes a weather station automated?",
-        answer: "Weather sensors connect to an onboard data logger that records readings on a set schedule and transmits them over cellular or radio links.\n\nManual stations rely on a person visiting the site at fixed hours. An automated station keeps logging through typhoons and heavy rain when roads are unsafe to travel.",
+        answer: "Sensors connect to an onboard logger that records scheduled readings and transmits over cellular or radio links, keeping logs running through typhoons when manual site visits are unsafe.",
     },
     {
         question: "Why install local stations if regional forecasts already exist?",
-        answer: "Regional forecasts track broad weather systems across provinces, while hills and river valleys shift rainfall over short distances.\n\nRainfall totals can vary sharply between neighboring barangays during the same storm. Local stations capture ground-level readings inside a municipal boundary so disaster offices and farmers see conditions in their own area.",
+        answer: "Regional forecasts cover broad systems, while hills and valleys shift rainfall sharply between neighboring barangays. Local stations give disaster offices and farmers ground-level readings inside their own boundary.",
     },
     {
         question: "Can one station monitor both weather and river flood levels?",
-        answer: "Yes. Alongside standard instruments for rainfall, temperature, humidity, air pressure, and wind, a station can carry soil moisture sensors for farms and steep slopes.\n\nSites near rivers or mountain roads can also add sensors for river water level, flow speed, or fog so one mast tracks both weather and flood risk.",
+        answer: "Yes. Alongside rainfall, temperature, humidity, pressure, wind, and soil moisture, a single mast can add river water level, flow speed, or highland fog sensors to track weather and flood risk together.",
     },
     {
         question: "What standards govern AWS placement and reading accuracy?",
-        answer: "The World Meteorological Organization publishes international rules for automated weather stations in its Guide to Instruments and Methods of Observation (WMO-No. 8).\n\nThose guidelines specify mounting heights, clear distance from buildings and trees, radiation shielding, calibration checks, and automated data validation. Following them keeps local measurements comparable with national weather networks.",
+        answer: "The World Meteorological Organization's WMO-No. 8 guide sets rules for mounting heights, site clearance, radiation shielding, calibration, and automated data validation so local readings match national networks.",
     },
     {
         question: "How can Philippine local governments fund and procure an AWS?",
-        answer: "Local government units can use their Local Disaster Risk Reduction and Management Fund (LDRRMF) to buy early warning and weather monitoring equipment under Republic Act No. 10121 and NDRRMC-DBM-DILG Joint Memorandum Circular No. 2013-1.\n\nLGUs procure station hardware and monitoring services under Republic Act No. 12009 (New Government Procurement Act) and its Implementing Rules and Regulations.",
+        answer: "LGUs can allocate Local Disaster Risk Reduction and Management Funds (LDRRMF) under RA 10121 and JMC 2013-1, procuring hardware and monitoring services under RA 12009 and its IRR.",
     },
 ];
 

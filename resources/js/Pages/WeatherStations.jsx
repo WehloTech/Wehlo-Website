@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Head, Link, usePage } from "@inertiajs/react";
+import clsx from "clsx";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import MainLayout from "@/Layouts/MainLayout";
@@ -15,6 +16,21 @@ import {
     sectorUseCases,
     standardCredentials,
 } from "@/data/weatherStations";
+
+const WRAP = "mx-auto w-[min(1248px,calc(100%-48px))]";
+const H2 =
+    "m-0 text-balance text-[26px] lg:text-[30px] font-bold leading-[1.3] tracking-[-0.02em] text-[#1d4ed8]";
+const BODY_P = "m-0 text-pretty text-[16px] leading-[1.75] text-slate-700";
+const FOCUS_BLUE =
+    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1d4ed8]";
+const FOCUS_WHITE =
+    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+const LINK = `text-[#1d4ed8] underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-current ${FOCUS_BLUE}`;
+const TEXT_LINK = `${LINK} inline-flex min-h-[44px] w-fit items-center text-[14px] font-semibold leading-[1.6]`;
+const BTN_BASE =
+    "inline-flex items-center justify-center rounded-full border leading-normal transition-[transform,background-color,color] duration-150 [transition-timing-function:cubic-bezier(0.2,0.8,0.2,1)] hover:-translate-y-px active:translate-y-px active:scale-[0.985] motion-reduce:transition-none motion-reduce:hover:transform-none motion-reduce:active:transform-none";
+const SECTION_HEAD =
+    "mb-7 md:mb-9 grid grid-cols-1 items-end gap-7 md:grid-cols-2 md:gap-8 lg:gap-12";
 
 const stationImages = {
     hero: {
@@ -48,15 +64,23 @@ const stationImages = {
 
 export { awsFaqs, stationImages };
 
-function StationImage({ image, className = "" }) {
+function StationImage({ image, className = "", imgClassName = "object-cover" }) {
     const [failed, setFailed] = useState(false);
 
     if (!image?.src || failed) {
-        return <div className={`ws-placeholder ${className}`} aria-hidden="true" />;
+        return (
+            <div
+                className={clsx(
+                    "w-full min-w-0 rounded-2xl border border-dashed border-slate-300 bg-slate-100",
+                    className
+                )}
+                aria-hidden="true"
+            />
+        );
     }
 
     return (
-        <div className={`ws-media ${className}`}>
+        <div className={clsx("w-full min-w-0 overflow-hidden", className)}>
             <img
                 src={image.src}
                 alt={image.alt}
@@ -66,13 +90,13 @@ function StationImage({ image, className = "" }) {
                 fetchPriority={image.fetchPriority || "auto"}
                 decoding={image.decoding || "async"}
                 onError={() => setFailed(true)}
-                className="ws-media-img"
+                className={clsx("block size-full", imgClassName)}
             />
         </div>
     );
 }
 
-function ScrollEntrance({ children, className = "ws-wrap" }) {
+function ScrollEntrance({ children, className = WRAP }) {
     const reduceMotion = useReducedMotion();
 
     return (
@@ -94,6 +118,9 @@ export default function WeatherStations() {
     const { meta = {} } = usePage().props;
     const reduceMotion = useReducedMotion();
     const [openFaqs, setOpenFaqs] = useState(() => new Set([0]));
+    const [heroImageFailed, setHeroImageFailed] = useState(false);
+    const [activeParameter, setActiveParameter] = useState(0);
+    const selectedParameter = monitoredParameters[activeParameter] ?? monitoredParameters[0];
 
     const canonicalUrl = meta.canonical || "https://wehlo.net/weather-stations";
     const pageTitle = meta.title || "Automated Weather Stations (AWS) Philippines | WEHLO";
@@ -229,147 +256,392 @@ export default function WeatherStations() {
                     }}
                 />
             </Head>
-            <div className="ws-page">
-                <section className="ws-hero" aria-labelledby="aws-title" data-enter>
-                    <div className="ws-wrap">
-                        <div className="ws-hero-head">
-                            <h1 id="aws-title">Automated weather stations (AWS) <span>for Philippine communities</span></h1>
-                            <div className="ws-hero-intro">
-                                <p>WEHLO builds solar-powered weather stations across the Philippines. Their hyper localized 24/7 rainfall, temperature, wind, and river readings help local governments, farms, and researchers act early.</p>
-                                <Link href="/contact_us" className="ws-button">Request a Demo</Link>
+            <div className="ws-page bg-white text-slate-900">
+                <section
+                    className="relative isolate -mt-2 flex min-h-[calc(100svh-72px)] scroll-mt-24 flex-col justify-start overflow-hidden bg-white pt-0 pb-10 md:pb-12 lg:mt-4 lg:min-h-[min(calc(100svh-96px),710px)] lg:justify-end lg:pt-9 lg:pb-11 xl:pt-12 xl:pb-14"
+                    aria-labelledby="aws-title"
+                    data-enter
+                >
+                    <div className="ws-hero-backdrop relative h-[clamp(220px,36svh,310px)] w-full flex-none overflow-hidden md:h-[min(48svh,58vw)] lg:absolute lg:inset-0 lg:z-0 lg:h-auto">
+                        {!heroImageFailed && (
+                            <img
+                                src={stationImages.hero.src}
+                                alt={stationImages.hero.alt}
+                                width={stationImages.hero.width}
+                                height={stationImages.hero.height}
+                                loading={stationImages.hero.loading}
+                                fetchPriority={stationImages.hero.fetchPriority}
+                                decoding={stationImages.hero.decoding}
+                                onError={() => setHeroImageFailed(true)}
+                                className="ws-hero-bg-img relative block size-full max-w-none origin-center object-cover [object-position:50%_22%] will-change-transform lg:absolute lg:top-0 lg:right-0 lg:[object-position:left_20%] lg:[transform-origin:65%_30%] xl:w-[min(100%,1200px)]"
+                            />
+                        )}
+                        <div
+                            className="ws-hero-scrim pointer-events-none hidden lg:absolute lg:inset-0 lg:z-[1] lg:block"
+                            aria-hidden="true"
+                        />
+                    </div>
+                    <div className={clsx(WRAP, "relative z-[3] mt-6 md:mt-7 lg:mt-0")}>
+                        <div className="grid w-full grid-cols-1 items-start justify-items-start gap-[18px] md:max-w-[620px] lg:w-auto lg:max-w-[400px] lg:gap-7 xl:max-w-[520px]">
+                            <h1
+                                id="aws-title"
+                                className="m-0 text-balance text-[clamp(30px,8vw,36px)] font-bold leading-[1.08] tracking-[-0.03em] text-slate-900 md:text-[clamp(32px,4.6vw,42px)] lg:text-[clamp(34px,3.5vw,44px)] lg:text-white lg:[text-shadow:0_1px_18px_rgba(12,34,68,0.22)] xl:text-[clamp(36px,3.6vw,52px)]"
+                            >
+                                Automated weather stations (AWS){" "}
+                                <span className="mt-2 block text-[clamp(18px,4.8vw,21px)] font-semibold leading-[1.3] tracking-[-0.015em] text-[#1d4ed8] md:mt-2.5 md:text-[clamp(19px,1.65vw,24px)] lg:text-[#dbeafe]">
+                                    for Philippine communities
+                                </span>
+                            </h1>
+                            <div className="ws-hero-intro grid w-full justify-items-start gap-5 md:gap-6 lg:w-auto lg:gap-7">
+                                <Link
+                                    href="/contact_us"
+                                    className={clsx(
+                                        BTN_BASE,
+                                        FOCUS_BLUE,
+                                        "min-h-[48px] w-full border-[#1d4ed8] bg-[#1d4ed8] px-7 py-3 text-[15px] font-semibold text-white hover:bg-[#1e40af] md:w-auto lg:border-white lg:bg-white lg:text-[#1d4ed8] lg:hover:bg-[#eff6ff] lg:hover:text-[#1e40af] lg:focus-visible:outline-white"
+                                    )}
+                                >
+                                    Request a Demo
+                                </Link>
                             </div>
-                            <StationImage image={stationImages.hero} className="ws-hero-media" />
                         </div>
                     </div>
                 </section>
 
-                <section className="ws-section ws-overview" aria-labelledby="aws-overview">
-                    <ScrollEntrance className="ws-wrap">
-                        <h2 id="aws-overview">How an automated weather station works</h2>
-                        <div className="ws-overview-grid">
-                            <div className="ws-prose">
-                                <p>Rain can flood one barangay while a neighboring town stays dry. Each WEHLO AWS runs on its own and adds barangay-level weather and water readings to regional forecasts.</p>
-                                <ol className="ws-steps">
-                                    {howItWorksSteps.map((step) => (
-                                        <li key={step.title} className="ws-step">
+                <section
+                    className="scroll-mt-24 bg-white py-10 md:pt-14 md:pb-16 lg:pt-[104px] lg:pb-16"
+                    aria-labelledby="aws-overview"
+                >
+                    <ScrollEntrance>
+                        <h2
+                            id="aws-overview"
+                            className={clsx(H2, "mb-7 max-w-[720px] text-left md:mb-9")}
+                        >
+                            What an AWS is, and how it runs
+                        </h2>
+                        <div className="grid grid-cols-1 items-center gap-7 md:grid-cols-2 md:gap-8 lg:gap-12">
+                            <div className="grid content-start gap-5">
+                                <p className={BODY_P}>
+                                    A WEHLO AWS is a solar-powered field station that logs
+                                    barangay-level rainfall, wind, temperature, and river conditions
+                                    24/7—adding local ground truth to regional forecasts.
+                                </p>
+                                <ol className="mt-1 list-none border-t border-slate-200 p-0">
+                                    {howItWorksSteps.map((step, index) => (
+                                        <li
+                                            key={step.title}
+                                            className="grid grid-cols-[28px_minmax(0,1fr)] items-baseline gap-3 border-b border-slate-200 py-4"
+                                        >
+                                            <span
+                                                className="text-[13px] font-bold tabular-nums text-[#1d4ed8]"
+                                                aria-hidden="true"
+                                            >
+                                                {String(index + 1).padStart(2, "0")}
+                                            </span>
                                             <div>
-                                                <h3>{step.title}</h3>
-                                                <p>{step.detail}</p>
+                                                <h3 className="m-0 text-[16px] font-bold leading-[1.4] text-slate-900">
+                                                    {step.title}
+                                                </h3>
+                                                <p className="m-0 mt-1.5 text-pretty text-[15px] leading-[1.65] text-slate-700">
+                                                    {step.detail}
+                                                </p>
                                             </div>
                                         </li>
                                     ))}
                                 </ol>
                             </div>
                             {/* Field installation photograph slot. */}
-                            <StationImage image={stationImages.overview} className="ws-overview-media" />
+                            <StationImage
+                                image={stationImages.overview}
+                                className="flex min-h-[280px] items-center justify-center rounded-none bg-transparent md:min-h-[440px]"
+                                imgClassName="object-contain max-h-[560px]"
+                            />
                         </div>
                     </ScrollEntrance>
                 </section>
 
-                <section className="ws-section ws-standards" aria-labelledby="aws-standards">
-                    <ScrollEntrance className="ws-wrap">
-                        <h2 id="aws-standards">Built to international standards with DOST-PAGASA</h2>
-                        <div className="ws-standards-grid">
-                            <div className="ws-prose">
-                                <p>Every WEHLO station follows World Meteorological Organization observation standards for sensor accuracy, placement, and automated data checks, with PAGASA and national meteorological laboratory calibrated sensors so local readings stay reliable for emergency planning.</p>
-                                <p>Under a 2023 weather data-sharing agreement with DOST-PAGASA and Mapúa University, each AWS unit uses an upgraded weather sensor co-developed with PAGASA. Backed by a PHP 15 million DOST research grant and launched in May 2024, the network is now operated by WEHLO Resilience Technology Corp.</p>
-                                <dl className="ws-spec-list">
+                <section
+                    className="scroll-mt-24 bg-slate-50 py-10 md:py-[72px]"
+                    aria-labelledby="aws-standards"
+                >
+                    <ScrollEntrance>
+                        <h2
+                            id="aws-standards"
+                            className={clsx(H2, "mb-6 max-w-[760px] md:mb-8")}
+                        >
+                            Built to international standards with DOST-PAGASA
+                        </h2>
+                        <div className="grid grid-cols-1 items-stretch gap-7 md:grid-cols-2 md:gap-8 lg:gap-12">
+                            <div className="grid content-start gap-5">
+                                <p className={BODY_P}>
+                                    Every station follows WMO-No. 8 accuracy standards with upgraded
+                                    sensors co-developed and calibrated with DOST-PAGASA.
+                                </p>
+                                <dl className="mt-1 border-t border-slate-300">
                                     {standardCredentials.map((item) => (
-                                        <div key={item.label} className="ws-spec-row">
-                                            <dt>{item.label}</dt>
-                                            <dd>{item.value}</dd>
+                                        <div
+                                            key={item.label}
+                                            className="grid grid-cols-1 items-baseline gap-1 border-b border-slate-300 py-3 md:grid-cols-[minmax(140px,175px)_minmax(0,1fr)] md:gap-4"
+                                        >
+                                            <dt className="text-[13px] font-semibold leading-normal text-slate-600">
+                                                {item.label}
+                                            </dt>
+                                            <dd className="m-0 text-[15px] leading-[1.6] text-slate-900">
+                                                {item.value}
+                                            </dd>
                                         </div>
                                     ))}
                                 </dl>
-                                <Link href="/about_us" className="ws-link ws-text-link">Meet the WEHLO engineering team and partners</Link>
+                                <Link href="/about_us" className={TEXT_LINK}>
+                                    Meet the WEHLO team
+                                </Link>
                             </div>
                             {/* Station hardware and sensor detail photograph slot. */}
-                            <StationImage image={stationImages.standards} className="ws-standards-media" />
+                            <StationImage
+                                image={stationImages.standards}
+                                className="relative aspect-[4/3] min-h-[280px] rounded-2xl bg-slate-100 md:aspect-auto md:min-h-[420px]"
+                                imgClassName="absolute inset-0 object-cover [object-position:center_20%]"
+                            />
                         </div>
                     </ScrollEntrance>
                 </section>
 
-                <section className="ws-section ws-parameters" aria-labelledby="aws-parameters">
-                    <ScrollEntrance className="ws-wrap">
-                        <div className="ws-section-head">
-                            <h2 id="aws-parameters">Nine weather, soil, and water measurements</h2>
-                            <p>Each AWS tracks seven core weather and soil measurements, with optional river (hydromet) readings for water level and flow velocity, plus upland fog sensors for highland sites.</p>
+                <section
+                    className="scroll-mt-24 bg-white py-10 md:py-[72px]"
+                    aria-labelledby="aws-parameters"
+                >
+                    <ScrollEntrance>
+                        <div className={SECTION_HEAD}>
+                            <h2 id="aws-parameters" className={H2}>
+                                Nine weather, soil, and water measurements
+                            </h2>
+                            <p className={BODY_P}>
+                                Seven core weather and soil sensors, plus optional river and
+                                highland fog modules.
+                            </p>
                         </div>
-                        <ol className="ws-parameter-list">
-                            {monitoredParameters.map((item) => (
-                                <li key={item.name} className="ws-parameter">
-                                    <h3>
-                                        <span>{item.name}</span>
-                                        {item.optional && <span className="ws-parameter-optional">Optional</span>}
+                        <div className="grid grid-cols-1 items-start lg:grid-cols-12 lg:gap-x-12">
+                            <ol className="m-0 list-none border-t border-slate-200 p-0 lg:col-span-7">
+                                {monitoredParameters.map((item, index) => {
+                                    const isActive = activeParameter === index;
+                                    const num = String(index + 1).padStart(2, "0");
+                                    return (
+                                        <li key={item.name} className="border-b border-slate-200">
+                                            <button
+                                                type="button"
+                                                className={clsx(
+                                                    "grid min-h-[54px] w-full cursor-pointer grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3.5 px-3 py-3 text-left transition-[background-color,color] duration-150 [transition-timing-function:cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+                                                    FOCUS_BLUE,
+                                                    isActive
+                                                        ? "bg-slate-50 text-[#1d4ed8]"
+                                                        : "bg-transparent text-slate-900"
+                                                )}
+                                                onMouseEnter={() => setActiveParameter(index)}
+                                                onFocus={() => setActiveParameter(index)}
+                                                onClick={() => setActiveParameter(index)}
+                                                aria-pressed={isActive}
+                                                aria-controls="ws-parameter-detail"
+                                            >
+                                                <span
+                                                    className={clsx(
+                                                        "text-[13px] font-semibold tabular-nums transition-colors duration-150",
+                                                        isActive
+                                                            ? "text-[#1d4ed8]"
+                                                            : "text-slate-500"
+                                                    )}
+                                                >
+                                                    {num}
+                                                </span>
+                                                <span className="text-[17px] font-semibold leading-[1.35]">
+                                                    {item.name}
+                                                </span>
+                                                {item.optional && (
+                                                    <span className="text-[12px] font-semibold text-[#479295]">
+                                                        Optional
+                                                    </span>
+                                                )}
+                                            </button>
+                                            <p
+                                                className={clsx(
+                                                    "m-0 text-pretty text-[15px] leading-[1.65] text-slate-700 lg:hidden",
+                                                    isActive
+                                                        ? "block px-3 pb-4 pl-[58px] pt-0"
+                                                        : "hidden"
+                                                )}
+                                            >
+                                                {item.detail}
+                                            </p>
+                                        </li>
+                                    );
+                                })}
+                            </ol>
+                            <div
+                                id="ws-parameter-detail"
+                                className={clsx(
+                                    "hidden min-h-[268px] flex-col justify-between gap-8 rounded-xl border border-slate-200 border-t-[3px] bg-slate-50 p-9 lg:col-span-5 lg:flex",
+                                    selectedParameter?.optional
+                                        ? "border-t-[#479295]"
+                                        : "border-t-[#1d4ed8]"
+                                )}
+                                aria-live="polite"
+                            >
+                                <div className="flex items-center justify-between gap-4">
+                                    <span className="text-[13px] font-semibold tabular-nums text-slate-500">
+                                        {String(activeParameter + 1).padStart(2, "0")} /{" "}
+                                        {String(monitoredParameters.length).padStart(2, "0")}
+                                    </span>
+                                    <span
+                                        className={clsx(
+                                            "text-[13px] font-semibold",
+                                            selectedParameter?.optional
+                                                ? "text-[#479295]"
+                                                : "text-[#1d4ed8]"
+                                        )}
+                                    >
+                                        {selectedParameter?.optional
+                                            ? "Optional hydromet sensor"
+                                            : "Core sensor"}
+                                    </span>
+                                </div>
+                                <div>
+                                    <h3 className="m-0 text-[26px] font-bold leading-[1.25] tracking-[-0.02em] text-slate-900">
+                                        {selectedParameter?.name}
                                     </h3>
-                                    <p>{item.detail}</p>
-                                </li>
-                            ))}
-                        </ol>
+                                    <p className="m-0 mt-3 text-pretty text-[16px] leading-[1.7] text-slate-700">
+                                        {selectedParameter?.detail}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                     </ScrollEntrance>
                 </section>
 
-                <section className="ws-section ws-sectors" aria-labelledby="aws-sectors">
-                    <ScrollEntrance className="ws-wrap">
-                        <div className="ws-section-head">
-                            <h2 id="aws-sectors">Built for local governments, farms, and researchers</h2>
-                            <p>Every station feeds the <Link href="/platform" className="ws-link">WEHLO Platform</Link>. Teams get live station maps, automatic SMS alerts when readings cross set limits, and downloadable reports on desktop or mobile.</p>
+                <section
+                    className="scroll-mt-24 bg-slate-50 py-10 md:py-16"
+                    aria-labelledby="aws-sectors"
+                >
+                    <ScrollEntrance>
+                        <div className={SECTION_HEAD}>
+                            <h2 id="aws-sectors" className={H2}>
+                                Built for local governments, farms, and researchers
+                            </h2>
+                            <p className={BODY_P}>
+                                Every station feeds live maps, automatic SMS threshold alerts, and
+                                exportable reports to the{" "}
+                                <Link href="/platform" className={LINK}>
+                                    WEHLO Platform
+                                </Link>
+                                .
+                            </p>
                         </div>
-                        <div className="ws-sector-grid">
+                        <div className="grid grid-cols-1 gap-x-12 gap-y-9 md:grid-cols-2">
                             {sectorUseCases.map((sector) => (
-                                <article key={sector.title} className="ws-sector">
-                                    <h3>{sector.title}</h3>
-                                    <p>{sector.description}</p>
-                                    <Link href={sector.linkHref} className="ws-link ws-text-link">{sector.linkLabel}</Link>
+                                <article
+                                    key={sector.title}
+                                    className="flex flex-col items-start border-t border-slate-300 pt-6"
+                                >
+                                    <h3 className="m-0 inline-flex items-center gap-2.5 text-[18px] font-bold leading-[1.4] text-slate-900">
+                                        <span
+                                            className="size-2 shrink-0 rounded-full bg-[#479295]"
+                                            aria-hidden="true"
+                                        />
+                                        {sector.title}
+                                    </h3>
+                                    <p className="m-0 mt-2.5 mb-2 text-pretty text-[15px] leading-[1.65] text-slate-700">
+                                        {sector.description}
+                                    </p>
+                                    <Link
+                                        href={sector.linkHref}
+                                        className={clsx(TEXT_LINK, "mt-auto")}
+                                    >
+                                        {sector.linkLabel}
+                                    </Link>
                                 </article>
                             ))}
                         </div>
                     </ScrollEntrance>
                 </section>
 
-                <section className="ws-section ws-deployments" aria-labelledby="aws-deployments">
-                    <ScrollEntrance className="ws-wrap ws-deployment-grid">
-                        <div className="ws-deployment-intro">
-                            <h2 id="aws-deployments">Where WEHLO stations run across the Philippines</h2>
-                            <p>Starting with early sites in Quezon, Nueva Ecija, and Bulacan, WEHLO stations now serve coastal towns, farms, urban rivers, and highland communities across Luzon and the Visayas.</p>
-                            <div className="ws-deploy-paths">
-                                <div className="ws-deploy-path">
-                                    <h3>Direct local government purchase</h3>
-                                    <p>Cities, municipalities, and agencies can purchase stations using their local disaster fund (RA 10121 / LDRRMF) under public procurement rules (RA 12009).</p>
-                                </div>
-                                <div className="ws-deploy-path">
-                                    <h3>Community sponsorship</h3>
-                                    <p>Through <Link href="/blogs_details/introducing-wehlo-for-every-juan" className="ws-link">WEHLO for EVERY JUAN</Link>, private companies, civic groups, alumni, or individuals sponsor a subsidized station for a partner town.</p>
-                                </div>
-                            </div>
-                            {/* Future interactive Philippines deployment map slot. */}
+                <section
+                    className="scroll-mt-24 bg-white py-10 md:py-16"
+                    aria-labelledby="aws-deployments"
+                >
+                    <ScrollEntrance>
+                        <div className={SECTION_HEAD}>
+                            <h2 id="aws-deployments" className={H2}>
+                                Active stations across the Philippines
+                            </h2>
+                            <p className={BODY_P}>
+                                Operating across coastal towns, farms, urban rivers, and highlands
+                                in Luzon and the Visayas.
+                            </p>
                         </div>
-                        <ul className="ws-deployment-list">
+                        <ul className="m-0 grid list-none grid-cols-1 gap-x-12 border-t border-slate-200 p-0 md:grid-cols-2">
                             {deployments.map((site) => (
-                                <li key={site.location} className="ws-deployment">
-                                    <h3>{site.location}</h3>
-                                    <p>{site.focus}</p>
-                                    {site.href && <Link href={site.href} className="ws-link ws-text-link">{site.linkLabel}</Link>}
+                                <li
+                                    key={site.location}
+                                    className="flex flex-col items-start border-b border-slate-200 py-[22px]"
+                                >
+                                    <h3 className="m-0 text-[18px] font-bold leading-[1.4] text-slate-900">
+                                        {site.location}
+                                    </h3>
+                                    <p className="m-0 mt-1.5 text-pretty text-[15px] leading-[1.65] text-slate-700">
+                                        {site.focus}
+                                    </p>
+                                    {site.href && (
+                                        <Link
+                                            href={site.href}
+                                            className={clsx(TEXT_LINK, "mt-1.5")}
+                                        >
+                                            {site.linkLabel}
+                                        </Link>
+                                    )}
                                 </li>
                             ))}
                         </ul>
                     </ScrollEntrance>
                 </section>
 
-                <section className="ws-section ws-faq" aria-labelledby="aws-faq">
-                    <ScrollEntrance className="ws-wrap ws-faq-grid">
-                        <div className="ws-faq-intro">
-                            <h2 id="aws-faq">Automated weather station FAQs</h2>
-                            <p>For local governments, disaster offices, agriculture teams, and sponsors.</p>
+                <section
+                    className="scroll-mt-24 bg-slate-50 py-10 md:py-16"
+                    aria-labelledby="aws-faq"
+                >
+                    <ScrollEntrance
+                        className={clsx(
+                            WRAP,
+                            "grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)] lg:gap-12"
+                        )}
+                    >
+                        <div>
+                            <h2 id="aws-faq" className={H2}>
+                                Automated weather station FAQs
+                            </h2>
+                            <p className={clsx(BODY_P, "mt-4")}>
+                                For local governments, disaster offices, and agriculture teams.
+                            </p>
                         </div>
-                        <div className="ws-faq-list">
+                        <div className="border-t border-slate-300">
                             {awsFaqs.map((faq, index) => {
                                 const isOpen = openFaqs.has(index);
                                 return (
-                                    <div key={faq.question} className="ws-faq-item">
-                                        <h3>
-                                            <button type="button" id={`aws-question-${index}`} aria-expanded={isOpen} aria-controls={`aws-answer-${index}`} onClick={() => toggleFaq(index)} className="ws-faq-question">
-                                                <span>{faq.question}</span><ChevronDown aria-hidden="true" />
+                                    <div key={faq.question} className="border-b border-slate-300">
+                                        <h3 className="m-0">
+                                            <button
+                                                type="button"
+                                                id={`aws-question-${index}`}
+                                                aria-expanded={isOpen}
+                                                aria-controls={`aws-answer-${index}`}
+                                                onClick={() => toggleFaq(index)}
+                                                className={clsx(
+                                                    "group flex min-h-[68px] w-full items-start justify-between gap-5 py-[18px] text-left text-[16px] font-semibold leading-[1.55] text-slate-900 transition-colors hover:text-[#1d4ed8] aria-expanded:text-[#1d4ed8]",
+                                                    FOCUS_BLUE
+                                                )}
+                                            >
+                                                <span>{faq.question}</span>
+                                                <ChevronDown
+                                                    className="mt-1 size-[18px] shrink-0 text-[#1d4ed8] transition-transform duration-200 group-aria-expanded:rotate-180 motion-reduce:transition-none"
+                                                    aria-hidden="true"
+                                                />
                                             </button>
                                         </h3>
                                         <motion.div
@@ -377,14 +649,25 @@ export default function WeatherStations() {
                                             aria-labelledby={`aws-question-${index}`}
                                             aria-hidden={!isOpen}
                                             inert={isOpen ? undefined : ""}
-                                            className="ws-faq-panel"
+                                            className="overflow-hidden"
                                             initial={false}
-                                            animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
-                                            transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeOut" }}
+                                            animate={{
+                                                height: isOpen ? "auto" : 0,
+                                                opacity: isOpen ? 1 : 0,
+                                            }}
+                                            transition={{
+                                                duration: reduceMotion ? 0 : 0.2,
+                                                ease: "easeOut",
+                                            }}
                                         >
-                                            <div className="ws-faq-answer">
+                                            <div className="pb-[22px] pr-0 md:pr-9">
                                                 {faq.answer.split("\n\n").map((paragraph, pIndex) => (
-                                                    <p key={pIndex}>{paragraph}</p>
+                                                    <p
+                                                        key={pIndex}
+                                                        className={clsx(BODY_P, "[&+p]:mt-3")}
+                                                    >
+                                                        {paragraph}
+                                                    </p>
                                                 ))}
                                             </div>
                                         </motion.div>
@@ -395,43 +678,138 @@ export default function WeatherStations() {
                     </ScrollEntrance>
                 </section>
 
-                <section className="ws-close" aria-labelledby="aws-contact">
-                    <ScrollEntrance className="ws-wrap">
-                        <h2 id="aws-contact">Plan your community's weather station</h2>
-                        <div className="ws-close-bottom">
-                            <p>Talk to our Makati City team for site specifications, local government procurement guides, or WEHLO for EVERY JUAN sponsorship details.</p>
-                            <Link href="/contact_us" className="ws-button">Request a Demo</Link>
+                <section
+                    className="scroll-mt-24 bg-[#1d4ed8] py-12 text-white md:py-[72px]"
+                    aria-labelledby="aws-contact"
+                >
+                    <ScrollEntrance>
+                        <h2
+                            id="aws-contact"
+                            className="m-0 max-w-[800px] text-balance text-[26px] font-bold leading-[1.3] tracking-[-0.02em] text-white md:text-[32px]"
+                        >
+                            Plan your community's weather station
+                        </h2>
+                        <div className="mt-6 flex flex-col items-stretch justify-between gap-6 md:flex-row md:items-center md:gap-12">
+                            <p className="m-0 max-w-[760px] text-pretty text-[16px] leading-[1.75] text-[#dbeafe]">
+                                Talk to our Makati City team for site specifications and deployment
+                                planning.
+                            </p>
+                            <Link
+                                href="/contact_us"
+                                className={clsx(
+                                    BTN_BASE,
+                                    FOCUS_WHITE,
+                                    "min-h-[44px] w-full flex-none border-white bg-white px-6 py-2.5 text-[14px] font-bold text-[#1d4ed8] hover:bg-[#dbeafe] md:w-auto"
+                                )}
+                            >
+                                Request a Demo
+                            </Link>
                         </div>
                     </ScrollEntrance>
                 </section>
 
-                <section className="ws-references" aria-labelledby="aws-references">
-                    <ScrollEntrance className="ws-wrap">
-                        <details className="ws-reference-disclosure">
-                            <summary className="ws-reference-toggle">
-                                <h2 id="aws-references">Background and official sources</h2>
-                                <span className="ws-reference-meta">
+                <section
+                    className="scroll-mt-24 bg-white pt-4 pb-10"
+                    aria-labelledby="aws-references"
+                >
+                    <ScrollEntrance>
+                        <details className="group">
+                            <summary
+                                className={clsx(
+                                    "group/summary flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-6 [&::-webkit-details-marker]:hidden",
+                                    FOCUS_BLUE
+                                )}
+                            >
+                                <h2
+                                    id="aws-references"
+                                    className="m-0 text-[20px] font-bold leading-[1.3] tracking-[-0.02em] text-[#1d4ed8] group-hover/summary:underline group-hover/summary:underline-offset-4"
+                                >
+                                    Background and official sources
+                                </h2>
+                                <span className="inline-flex flex-none items-center gap-3 text-[13px] font-medium text-slate-500">
                                     <span>{references.length} sources</span>
-                                    <ChevronDown aria-hidden="true" />
+                                    <ChevronDown
+                                        className="size-[18px] shrink-0 text-[#1d4ed8] transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                                        aria-hidden="true"
+                                    />
                                 </span>
                             </summary>
-                            <div className="ws-reference-content">
-                                <p>Weather context, development history, and the standards, advisories, legislation, and reports supporting this page.</p>
-                                <div className="ws-prose mb-8">
-                                    <h3>Philippine weather context</h3>
-                                    <p>In the Philippines, an average of 20 tropical cyclones enter the Philippine Area of Responsibility each year. Eight or nine cross the country, and nearly 70% develop from July through October. Alongside the Southwest Monsoon (Habagat) and El Niño and La Niña cycles (including PAGASA's 2026 El Niño Advisories No. 1 to 6 through November 3, 2026, during an active Very Strong El Niño), heavy rain can flood one watershed while a neighboring town stays dry. Local AWS units bridge the gap between regional forecasts and barangay-level conditions.</p>
-                                    <p>National networks led by DOST-PAGASA (including PANaHON under RA 10692) and DOST-ASTI's PhilSensors network provide nationwide coverage. Dedicated LGU and enterprise stations add dense, localized measurements for floodplains, upland roads, ports, and farmland.</p>
-                                    <h3>Development and institutional background</h3>
-                                    <p>WEHLO started at Mapúa University's School of Civil, Environmental, and Geological Engineering (SCEGE) under project leader Dr. Francis Aldrine A. Uy. Backed by a PHP 15 million grant through DOST-PCIEERD's FASTRAC program and launched publicly on May 31, 2024, the system is now operated commercially by WEHLO Resilience Technology Corp.</p>
-                                    <p>In 2026, DOST-TAPI selected WEHLO among seven Philippine AI startups for GITEX AI Asia in Singapore, and the joint USHER-WEHLO Unified Resilience Platform received a PHP 250,000 innovation grant at the 2026 Presidential Filipinnovation Awards.</p>
-                                    <p>Third-party reports verify the early sites in Infanta and General Nakar (Quezon), Pantabangan (Nueva Ecija), and Angat (Bulacan). Published case studies cover Guiuan (Eastern Samar), Nueva Ecija, Barangay San Roque (Marikina City), and Baguio City (Benguet).</p>
+                            <div className="pt-4">
+                                <p className="m-0 mb-4 text-pretty text-[14px] leading-[1.75] text-slate-700">
+                                    Weather context, development history, and the standards,
+                                    advisories, legislation, and reports supporting this page.
+                                </p>
+                                <div className="mb-8 grid content-start gap-5">
+                                    <h3 className="m-0 text-[18px] font-bold leading-[1.4] text-slate-900">
+                                        Philippine weather context
+                                    </h3>
+                                    <p className={BODY_P}>
+                                        In the Philippines, an average of 20 tropical cyclones enter
+                                        the Philippine Area of Responsibility each year. Eight or
+                                        nine cross the country, and nearly 70% develop from July
+                                        through October. Alongside the Southwest Monsoon (Habagat)
+                                        and El Niño and La Niña cycles (including PAGASA's 2026 El
+                                        Niño Advisories No. 1 to 6 through November 3, 2026, during
+                                        an active Very Strong El Niño), heavy rain can flood one
+                                        watershed while a neighboring town stays dry. Local AWS
+                                        units bridge the gap between regional forecasts and
+                                        barangay-level conditions.
+                                    </p>
+                                    <p className={BODY_P}>
+                                        National networks led by DOST-PAGASA (including PANaHON
+                                        under RA 10692) and DOST-ASTI's PhilSensors network provide
+                                        nationwide coverage. Dedicated LGU and enterprise stations
+                                        add dense, localized measurements for floodplains, upland
+                                        roads, ports, and farmland.
+                                    </p>
+                                    <h3 className="m-0 text-[18px] font-bold leading-[1.4] text-slate-900">
+                                        Development and institutional background
+                                    </h3>
+                                    <p className={BODY_P}>
+                                        WEHLO started at Mapúa University's School of Civil,
+                                        Environmental, and Geological Engineering (SCEGE) under
+                                        project leader Dr. Francis Aldrine A. Uy. Backed by a PHP 15
+                                        million grant through DOST-PCIEERD's FASTRAC program and
+                                        launched publicly on May 31, 2024, the system is now
+                                        operated commercially by WEHLO Resilience Technology Corp.
+                                    </p>
+                                    <p className={BODY_P}>
+                                        In 2026, DOST-TAPI selected WEHLO among seven Philippine AI
+                                        startups for GITEX AI Asia in Singapore, and the joint
+                                        USHER-WEHLO Unified Resilience Platform received a PHP
+                                        250,000 innovation grant at the 2026 Presidential
+                                        Filipinnovation Awards.
+                                    </p>
+                                    <p className={BODY_P}>
+                                        Third-party reports verify the early sites in Infanta and
+                                        General Nakar (Quezon), Pantabangan (Nueva Ecija), and Angat
+                                        (Bulacan). Published case studies cover Guiuan (Eastern
+                                        Samar), Nueva Ecija, Barangay San Roque (Marikina City), and
+                                        Baguio City (Benguet).
+                                    </p>
                                 </div>
-                                <ol className="ws-reference-list">
+                                <ol className="m-0 grid list-decimal grid-cols-1 gap-x-10 pl-5 md:grid-cols-2">
                                     {references.map((ref) => (
-                                        <li key={ref.url}>
-                                            <span className="ws-reference-publisher">{ref.publisher}</span>{" "}
+                                        <li
+                                            key={ref.url}
+                                            className="py-3 pl-1 text-[14px] leading-[1.7] text-slate-600 [overflow-wrap:anywhere]"
+                                        >
+                                            <span className="font-semibold text-slate-900">
+                                                {ref.publisher}
+                                            </span>{" "}
                                             <span>({ref.date}). </span>
-                                            <a href={ref.url} target="_blank" rel="noopener noreferrer" className="ws-link">{ref.title}<ExternalLink aria-hidden="true" /></a>
+                                            <a
+                                                href={ref.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className={LINK}
+                                            >
+                                                {ref.title}
+                                                <ExternalLink
+                                                    className="ml-[5px] inline size-3"
+                                                    aria-hidden="true"
+                                                />
+                                            </a>
                                         </li>
                                     ))}
                                 </ol>
