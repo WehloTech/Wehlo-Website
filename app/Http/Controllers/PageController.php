@@ -157,6 +157,17 @@ class PageController extends Controller
         ]);
     }
 
+    public function weather_stations()
+    {
+        return Inertia::render('WeatherStations', [
+            'meta' => $this->pageMeta([
+                'title' => 'Automated Weather Stations (AWS) Philippines | WEHLO',
+                'description' => 'Deploy WMO-compliant automated weather stations (AWS) in the Philippines. WEHLO delivers 24/7 rainfall, wind, and river monitoring for LGUs and DRRMOs.',
+                'canonical' => 'https://wehlo.net/weather-stations',
+            ]),
+        ]);
+    }
+
     public function dashboards()
     {
         return Inertia::render('Dashboards', [
@@ -430,16 +441,20 @@ With a focus on safety, awareness, and sustainability, we aim to support disaste
                 ]
             ],
             'weather-stations' => [
-                'main_title' => 'Weather Stations & Sensors',
-                'url' => '/platform',
+                'main_title' => 'Automated Weather Stations (AWS) Philippines',
+                'url' => '/weather-stations',
                 'sections' => [
                     [
-                        'subtitle' => 'Advanced Data Collection',
-                        'content' => 'Explore our advanced weather stations and sensors designed for accurate and real-time environmental data collection.'
+                        'subtitle' => 'WEHLO Automated Weather Stations',
+                        'content' => 'WMO-compliant Automated Weather Stations (AWS) delivering 24/7 local weather, environmental, and hydromet monitoring across the Philippines.'
                     ],
                     [
-                        'subtitle' => 'Localized Climate Tracking',
-                        'content' => 'Ideal for localized climate tracking and monitoring.'
+                        'subtitle' => 'DOST-PAGASA ARMS & Monitored Parameters',
+                        'content' => 'Integrates the ARMS sensor co-developed with DOST-PAGASA to monitor rainfall, air temperature, air humidity, barometric pressure, wind speed, wind direction, soil moisture, and optional river water level, water flow velocity, and upland fog.'
+                    ],
+                    [
+                        'subtitle' => 'LGU Procurement & WEHLO for EVERY JUAN',
+                        'content' => 'Deployment options for Philippine LGUs, DRRMOs, agriculture offices, researchers, and private sponsors under RA 10121, NDRRMC-DBM-DILG JMC No. 2013-1, RA 12009, and WEHLO for EVERY JUAN.'
                     ],
                 ]
             ],
@@ -563,6 +578,7 @@ With a focus on safety, awareness, and sustainability, we aim to support disaste
 {
     $staticUrls = [
         ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'daily'],
+        ['loc' => url('/weather-stations'), 'priority' => '0.9', 'changefreq' => 'weekly'],
         ['loc' => url('/about_us'), 'priority' => '0.8', 'changefreq' => 'monthly'],
         ['loc' => url('/platform'), 'priority' => '0.8', 'changefreq' => 'monthly'],
         ['loc' => url('/cases'), 'priority' => '0.8', 'changefreq' => 'weekly'],

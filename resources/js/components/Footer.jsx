@@ -161,7 +161,7 @@ export default function Footer() {
                                 </li>
                                 <li>
                                     <Link
-                                        href="/platform"
+                                        href="/weather-stations"
                                         className="hover:text-[#8bd3cf] transition-colors duration-200"
                                     >
                                         Weather Stations
