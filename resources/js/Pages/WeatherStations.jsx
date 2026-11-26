@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Head, Link, usePage } from "@inertiajs/react";
 import clsx from "clsx";
 import {
@@ -14,7 +14,7 @@ import {
     Waves,
     Wind,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import MainLayout from "@/Layouts/MainLayout";
 import ParameterDiagram from "@/components/ParameterDiagram";
 import SeoHead from "@/components/SeoHead";
@@ -142,6 +142,16 @@ export default function WeatherStations() {
     useHighlightQuery();
     const { meta = {} } = usePage().props;
     const reduceMotion = useReducedMotion();
+    const standardsSectionRef = useRef(null);
+    const { scrollYProgress: standardsScrollProgress } = useScroll({
+        target: standardsSectionRef,
+        offset: ["start end", "end start"],
+    });
+    const standardsImageY = useTransform(
+        standardsScrollProgress,
+        [0, 1],
+        reduceMotion ? ["0%", "0%"] : ["0%", "-40%"]
+    );
     const [openFaqs, setOpenFaqs] = useState(() => new Set([0]));
     const [heroImageFailed, setHeroImageFailed] = useState(false);
     const [activeParameter, setActiveParameter] = useState(0);
@@ -396,47 +406,69 @@ export default function WeatherStations() {
                 </section>
 
                 <section
-                    className="scroll-mt-24 bg-slate-50 py-10 md:py-[72px]"
+                    ref={standardsSectionRef}
+                    className="relative isolate flex min-h-[480px] scroll-mt-24 items-center overflow-hidden bg-[#0c2244] py-16 text-white md:min-h-[540px] md:py-24 lg:py-28"
                     aria-labelledby="aws-standards"
                 >
-                    <ScrollEntrance>
-                        <h2
-                            id="aws-standards"
-                            className={clsx(H2, "mb-6 max-w-[760px] md:mb-8")}
-                        >
-                            Built to international standards with DOST-PAGASA
-                        </h2>
-                        <div className="grid grid-cols-1 items-stretch gap-7 md:grid-cols-2 md:gap-8 lg:gap-12">
-                            <div className="grid content-start gap-5">
-                                <p className={BODY_P}>
-                                    Every station follows WMO-No. 8 accuracy standards with upgraded
-                                    sensors co-developed and calibrated with DOST-PAGASA.
-                                </p>
-                                <dl className="mt-1 border-t border-slate-300">
-                                    {standardCredentials.map((item) => (
-                                        <div
-                                            key={item.label}
-                                            className="grid grid-cols-1 items-baseline gap-1 border-b border-slate-300 py-3 md:grid-cols-[minmax(140px,175px)_minmax(0,1fr)] md:gap-4"
-                                        >
-                                            <dt className="text-[13px] font-semibold leading-normal text-slate-600">
-                                                {item.label}
-                                            </dt>
-                                            <dd className="m-0 text-[15px] leading-[1.6] text-slate-900">
-                                                {item.value}
-                                            </dd>
-                                        </div>
-                                    ))}
-                                </dl>
-                                <Link href="/about_us" className={TEXT_LINK}>
-                                    Meet the WEHLO team
-                                </Link>
-                            </div>
-                            {/* Station hardware and sensor detail photograph slot. */}
-                            <StationImage
-                                image={stationImages.standards}
-                                className="relative aspect-[4/3] min-h-[280px] rounded-2xl bg-slate-100 md:aspect-auto md:min-h-[420px]"
-                                imgClassName="absolute inset-0 object-cover [object-position:center_20%]"
-                            />
+                    {/* Full-bleed station hardware and sensor detail photograph slot with scroll parallax. */}
+                    <div
+                        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+                        aria-hidden="true"
+                    >
+                        <motion.img
+                            src={stationImages.standards.src}
+                            alt=""
+                            width={stationImages.standards.width}
+                            height={stationImages.standards.height}
+                            loading={stationImages.standards.loading}
+                            fetchPriority={stationImages.standards.fetchPriority}
+                            decoding={stationImages.standards.decoding}
+                            style={reduceMotion ? undefined : { y: standardsImageY }}
+                            className="block h-[180%] w-full max-w-none object-cover [object-position:50%_10%] will-change-transform"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-b from-[#0c2244]/75 via-[#0c2244]/60 to-[#0c2244]/80" />
+                    </div>
+
+                    <ScrollEntrance className={clsx(WRAP, "relative z-[1]")}>
+                        <div className="mx-auto max-w-[620px] text-center">
+                            <h2
+                                id="aws-standards"
+                                className="m-0 text-balance text-[26px] font-bold leading-[1.3] tracking-[-0.02em] text-white [text-shadow:0_1px_18px_rgba(12,34,68,0.35)] lg:text-[30px]"
+                            >
+                                Built to international standards with DOST-PAGASA
+                            </h2>
+                            <p className="m-0 mt-4 text-pretty text-[16px] leading-[1.75] text-[#dbeafe]">
+                                Every station follows WMO-No. 8 accuracy standards with upgraded
+                                sensors co-developed and calibrated with DOST-PAGASA.
+                            </p>
+                        </div>
+
+                        <dl className="m-0 mt-10 grid grid-cols-1 gap-6 md:mt-14 md:grid-cols-3 md:gap-8">
+                            {standardCredentials.map((item) => (
+                                <div
+                                    key={item.label}
+                                    className="border-t border-white/25 pt-4 text-center"
+                                >
+                                    <dt className="text-[13px] font-semibold leading-normal text-[#dbeafe]">
+                                        {item.label}
+                                    </dt>
+                                    <dd className="m-0 mt-1.5 text-balance text-[15px] leading-[1.6] text-white">
+                                        {item.value}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+
+                        <div className="mt-8 flex justify-center md:mt-10">
+                            <Link
+                                href="/about_us"
+                                className={clsx(
+                                    "inline-flex min-h-[44px] w-fit items-center text-[14px] font-semibold leading-[1.6] text-white underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-current",
+                                    FOCUS_WHITE
+                                )}
+                            >
+                                Meet the WEHLO team
+                            </Link>
                         </div>
                     </ScrollEntrance>
                 </section>
@@ -491,9 +523,9 @@ export default function WeatherStations() {
                                                                 FOCUS_BLUE,
                                                                 isActive
                                                                     ? clsx(
-                                                                          "bg-slate-50 text-slate-950",
-                                                                          accentBar
-                                                                      )
+                                                                        "bg-slate-50 text-slate-950",
+                                                                        accentBar
+                                                                    )
                                                                     : "bg-transparent text-slate-800 hover:bg-slate-50/70 before:bg-transparent"
                                                             )}
                                                             onMouseEnter={() =>

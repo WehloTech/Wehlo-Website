@@ -92,11 +92,7 @@ export const standardCredentials = [
     },
     {
         label: "Research origin",
-        value: "Mapúa University, PHP 15M DOST-PCIEERD grant (May 2024)",
-    },
-    {
-        label: "Operator",
-        value: "WEHLO Resilience Technology Corp.",
+        value: "Mapúa University, PHP 15M DOST-PCIEERD grant",
     },
 ];
 
