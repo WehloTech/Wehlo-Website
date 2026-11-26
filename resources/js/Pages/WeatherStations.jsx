@@ -1,9 +1,22 @@
 import { useState } from "react";
 import { Head, Link, usePage } from "@inertiajs/react";
 import clsx from "clsx";
-import { ChevronDown, ExternalLink } from "lucide-react";
+import {
+    Activity,
+    ChevronDown,
+    CloudRain,
+    Compass,
+    Droplets,
+    ExternalLink,
+    Gauge,
+    Sprout,
+    Thermometer,
+    Waves,
+    Wind,
+} from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import MainLayout from "@/Layouts/MainLayout";
+import ParameterDiagram from "@/components/ParameterDiagram";
 import SeoHead from "@/components/SeoHead";
 import { useHighlightQuery } from "@/hooks/useHighlightQuery";
 import "../../css/weather-stations.css";
@@ -96,6 +109,18 @@ function StationImage({ image, className = "", imgClassName = "object-cover" }) 
     );
 }
 
+const PARAMETER_ICONS = {
+    rainfall: CloudRain,
+    "air-temperature": Thermometer,
+    "air-humidity": Droplets,
+    "barometric-pressure": Gauge,
+    "wind-speed": Wind,
+    "wind-direction": Compass,
+    "soil-moisture": Sprout,
+    "river-water-level": Waves,
+    "water-flow-velocity": Activity,
+};
+
 function ScrollEntrance({ children, className = WRAP }) {
     const reduceMotion = useReducedMotion();
 
@@ -121,6 +146,16 @@ export default function WeatherStations() {
     const [heroImageFailed, setHeroImageFailed] = useState(false);
     const [activeParameter, setActiveParameter] = useState(0);
     const selectedParameter = monitoredParameters[activeParameter] ?? monitoredParameters[0];
+    const coreParameters = monitoredParameters
+        .map((item, index) => ({ ...item, index }))
+        .filter((item) => !item.optional);
+    const optionalParameters = monitoredParameters
+        .map((item, index) => ({ ...item, index }))
+        .filter((item) => item.optional);
+    const parameterGroups = [
+        { label: "Core sensors", items: coreParameters },
+        { label: "Optional river module", items: optionalParameters },
+    ];
 
     const canonicalUrl = meta.canonical || "https://wehlo.net/weather-stations";
     const pageTitle = meta.title || "Automated Weather Stations (AWS) Philippines | WEHLO";
@@ -407,11 +442,11 @@ export default function WeatherStations() {
                 </section>
 
                 <section
-                    className="scroll-mt-24 bg-white py-10 md:py-[72px]"
+                    className="scroll-mt-24 bg-white py-12 md:py-20"
                     aria-labelledby="aws-parameters"
                 >
                     <ScrollEntrance>
-                        <div className={SECTION_HEAD}>
+                        <div className="mb-8 grid grid-cols-1 items-end gap-4 md:mb-10 md:grid-cols-2 md:gap-8 lg:gap-12">
                             <h2 id="aws-parameters" className={H2}>
                                 Nine weather, soil, and water measurements
                             </h2>
@@ -420,94 +455,178 @@ export default function WeatherStations() {
                                 highland fog modules.
                             </p>
                         </div>
-                        <div className="grid grid-cols-1 items-start lg:grid-cols-12 lg:gap-x-12">
-                            <ol className="m-0 list-none border-t border-slate-200 p-0 lg:col-span-7">
-                                {monitoredParameters.map((item, index) => {
-                                    const isActive = activeParameter === index;
-                                    const num = String(index + 1).padStart(2, "0");
-                                    return (
-                                        <li key={item.name} className="border-b border-slate-200">
-                                            <button
-                                                type="button"
-                                                className={clsx(
-                                                    "grid min-h-[54px] w-full cursor-pointer grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3.5 px-3 py-3 text-left transition-[background-color,color] duration-150 [transition-timing-function:cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
-                                                    FOCUS_BLUE,
-                                                    isActive
-                                                        ? "bg-slate-50 text-[#1d4ed8]"
-                                                        : "bg-transparent text-slate-900"
-                                                )}
-                                                onMouseEnter={() => setActiveParameter(index)}
-                                                onFocus={() => setActiveParameter(index)}
-                                                onClick={() => setActiveParameter(index)}
-                                                aria-pressed={isActive}
-                                                aria-controls="ws-parameter-detail"
-                                            >
-                                                <span
-                                                    className={clsx(
-                                                        "text-[13px] font-semibold tabular-nums transition-colors duration-150",
-                                                        isActive
-                                                            ? "text-[#1d4ed8]"
-                                                            : "text-slate-500"
-                                                    )}
-                                                >
-                                                    {num}
-                                                </span>
-                                                <span className="text-[17px] font-semibold leading-[1.35]">
-                                                    {item.name}
-                                                </span>
-                                                {item.optional && (
-                                                    <span className="text-[12px] font-semibold text-[#479295]">
-                                                        Optional
-                                                    </span>
-                                                )}
-                                            </button>
-                                            <p
-                                                className={clsx(
-                                                    "m-0 text-pretty text-[15px] leading-[1.65] text-slate-700 lg:hidden",
-                                                    isActive
-                                                        ? "block px-3 pb-4 pl-[58px] pt-0"
-                                                        : "hidden"
-                                                )}
-                                            >
-                                                {item.detail}
-                                            </p>
-                                        </li>
-                                    );
-                                })}
-                            </ol>
+                        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
+                            <div className="flex flex-col gap-6 lg:col-span-6">
+                                {parameterGroups.map((group) => (
+                                    <div key={group.label}>
+                                        <div className="mb-2 flex items-center justify-between px-3">
+                                            <span className="text-[13px] font-medium text-slate-500">
+                                                {group.label}
+                                            </span>
+                                            <span className="text-[12px] tabular-nums text-slate-400">
+                                                {group.items.length}
+                                            </span>
+                                        </div>
+                                        <ol className="m-0 list-none border-t border-slate-200/80 p-0">
+                                            {group.items.map((item) => {
+                                                const isActive = activeParameter === item.index;
+                                                const Icon =
+                                                    PARAMETER_ICONS[item.id] ?? Activity;
+                                                const accentText = item.optional
+                                                    ? "text-[#479295]"
+                                                    : "text-[#1d4ed8]";
+                                                const accentBar = item.optional
+                                                    ? "before:bg-[#479295]"
+                                                    : "before:bg-[#1d4ed8]";
+
+                                                return (
+                                                    <li
+                                                        key={item.name}
+                                                        className="border-b border-slate-200/80"
+                                                    >
+                                                        <button
+                                                            type="button"
+                                                            className={clsx(
+                                                                "relative grid min-h-[48px] w-full cursor-pointer grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 text-left transition-[background-color,color] duration-150 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:transition-colors before:duration-150 motion-reduce:transition-none",
+                                                                FOCUS_BLUE,
+                                                                isActive
+                                                                    ? clsx(
+                                                                          "bg-slate-50 text-slate-950",
+                                                                          accentBar
+                                                                      )
+                                                                    : "bg-transparent text-slate-800 hover:bg-slate-50/70 before:bg-transparent"
+                                                            )}
+                                                            onMouseEnter={() =>
+                                                                setActiveParameter(item.index)
+                                                            }
+                                                            onFocus={() =>
+                                                                setActiveParameter(item.index)
+                                                            }
+                                                            onClick={() =>
+                                                                setActiveParameter(item.index)
+                                                            }
+                                                            aria-pressed={isActive}
+                                                            aria-controls="ws-parameter-detail"
+                                                        >
+                                                            <Icon
+                                                                className={clsx(
+                                                                    "size-[18px] transition-colors duration-150",
+                                                                    isActive
+                                                                        ? accentText
+                                                                        : "text-slate-400"
+                                                                )}
+                                                                strokeWidth={1.5}
+                                                                aria-hidden="true"
+                                                            />
+                                                            <span
+                                                                className={clsx(
+                                                                    "text-[15px] leading-snug",
+                                                                    isActive
+                                                                        ? "font-medium text-slate-950"
+                                                                        : "font-normal text-slate-800"
+                                                                )}
+                                                            >
+                                                                {item.name}
+                                                            </span>
+                                                            <span
+                                                                className={clsx(
+                                                                    "text-[13px] font-normal tabular-nums transition-colors duration-150",
+                                                                    isActive
+                                                                        ? accentText
+                                                                        : "text-slate-500"
+                                                                )}
+                                                            >
+                                                                {item.unit}
+                                                            </span>
+                                                        </button>
+                                                        <div
+                                                            className={clsx(
+                                                                "lg:hidden",
+                                                                isActive
+                                                                    ? "block px-3 pb-4 pl-11 pt-1"
+                                                                    : "hidden"
+                                                            )}
+                                                        >
+                                                            {isActive && (
+                                                                <div className="mb-3 overflow-hidden rounded-xl border border-slate-200/80 bg-white p-2">
+                                                                    <ParameterDiagram
+                                                                        id={item.id}
+                                                                        accent={
+                                                                            item.optional
+                                                                                ? "#479295"
+                                                                                : "#1d4ed8"
+                                                                        }
+                                                                        prefix={`mobile-${item.id}`}
+                                                                    />
+                                                                </div>
+                                                            )}
+                                                            <p className="m-0 text-pretty text-[14px] leading-[1.6] text-slate-700">
+                                                                {item.detail}
+                                                            </p>
+                                                            <span className="mt-1.5 block text-[12px] text-slate-500">
+                                                                {item.unitLabel}
+                                                            </span>
+                                                        </div>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ol>
+                                    </div>
+                                ))}
+                            </div>
+
                             <div
                                 id="ws-parameter-detail"
-                                className={clsx(
-                                    "hidden min-h-[268px] flex-col justify-between gap-8 rounded-xl border border-slate-200 border-t-[3px] bg-slate-50 p-9 lg:col-span-5 lg:flex",
-                                    selectedParameter?.optional
-                                        ? "border-t-[#479295]"
-                                        : "border-t-[#1d4ed8]"
-                                )}
+                                className="hidden flex-col justify-between gap-6 rounded-2xl border border-slate-200/90 bg-slate-50 p-8 lg:col-span-6 lg:flex"
                                 aria-live="polite"
                             >
                                 <div className="flex items-center justify-between gap-4">
-                                    <span className="text-[13px] font-semibold tabular-nums text-slate-500">
-                                        {String(activeParameter + 1).padStart(2, "0")} /{" "}
-                                        {String(monitoredParameters.length).padStart(2, "0")}
-                                    </span>
+                                    <div className="inline-flex items-center gap-2">
+                                        <span
+                                            className={clsx(
+                                                "size-2 shrink-0 rounded-full",
+                                                selectedParameter?.optional
+                                                    ? "bg-[#479295]"
+                                                    : "bg-[#1d4ed8]"
+                                            )}
+                                            aria-hidden="true"
+                                        />
+                                        <span className="text-[13px] font-medium text-slate-600">
+                                            {selectedParameter?.optional
+                                                ? "Optional river module"
+                                                : "Core station"}
+                                        </span>
+                                    </div>
                                     <span
                                         className={clsx(
-                                            "text-[13px] font-semibold",
+                                            "text-[14px] font-medium tabular-nums",
                                             selectedParameter?.optional
                                                 ? "text-[#479295]"
                                                 : "text-[#1d4ed8]"
                                         )}
                                     >
-                                        {selectedParameter?.optional
-                                            ? "Optional hydromet sensor"
-                                            : "Core sensor"}
+                                        {selectedParameter?.unit}
                                     </span>
                                 </div>
+
+                                <div className="flex flex-1 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-white px-4 py-3">
+                                    <ParameterDiagram
+                                        id={selectedParameter?.id}
+                                        accent={
+                                            selectedParameter?.optional ? "#479295" : "#1d4ed8"
+                                        }
+                                        prefix="desktop"
+                                    />
+                                </div>
+
                                 <div>
-                                    <h3 className="m-0 text-[26px] font-bold leading-[1.25] tracking-[-0.02em] text-slate-900">
+                                    <h3 className="m-0 text-[24px] font-semibold leading-tight tracking-[-0.015em] text-slate-900">
                                         {selectedParameter?.name}
                                     </h3>
-                                    <p className="m-0 mt-3 text-pretty text-[16px] leading-[1.7] text-slate-700">
+                                    <p className="m-0 mt-1 text-[13px] font-normal text-slate-500">
+                                        {selectedParameter?.unitLabel}
+                                    </p>
+                                    <p className="m-0 mt-3 text-pretty text-[15px] leading-[1.65] text-slate-700">
                                         {selectedParameter?.detail}
                                     </p>
                                 </div>
