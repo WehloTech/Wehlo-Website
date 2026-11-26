@@ -98,28 +98,36 @@ export const standardCredentials = [
 
 export const sectorUseCases = [
     {
+        id: "lgu",
         title: "LGUs & DRRMOs",
+        stream: "Rainfall & river stage",
         description:
             "Track barangay-level rainfall and rising rivers within municipal boundaries.",
         linkHref: "/cases",
         linkLabel: "LGU case studies",
     },
     {
+        id: "agriculture",
         title: "Agriculture & irrigation",
+        stream: "Rain, soil & heat logs",
         description:
             "Use local rain, soil moisture, and heat logs to time planting and irrigation.",
         linkHref: "/cases_details/2",
         linkLabel: "Nueva Ecija study",
     },
     {
+        id: "coastal",
         title: "Coastal & flood-prone communities",
+        stream: "Wind, rain & SMS alerts",
         description:
             "Pair wind, rain, and river sensors with automated SMS flood warnings.",
         linkHref: "/cases_details/3",
         linkLabel: "Marikina flood study",
     },
     {
+        id: "research",
         title: "Universities & researchers",
+        stream: "Continuous log export",
         description:
             "Export continuous station logs for watershed and local climate studies.",
         linkHref: "/platform",

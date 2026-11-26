@@ -3,12 +3,15 @@ import { Head, Link, usePage } from "@inertiajs/react";
 import clsx from "clsx";
 import {
     Activity,
+    ArrowRight,
+    Building2,
     ChevronDown,
     CloudRain,
     Compass,
     Droplets,
     ExternalLink,
     Gauge,
+    GraduationCap,
     Sprout,
     Thermometer,
     Waves,
@@ -119,6 +122,13 @@ const PARAMETER_ICONS = {
     "soil-moisture": Sprout,
     "river-water-level": Waves,
     "water-flow-velocity": Activity,
+};
+
+const SECTOR_ICONS = {
+    lgu: Building2,
+    agriculture: Sprout,
+    coastal: Waves,
+    research: GraduationCap,
 };
 
 function ScrollEntrance({ children, className = WRAP }) {
@@ -668,11 +678,11 @@ export default function WeatherStations() {
                 </section>
 
                 <section
-                    className="scroll-mt-24 bg-slate-50 py-10 md:py-16"
+                    className="scroll-mt-24 bg-slate-50 py-12 md:py-20"
                     aria-labelledby="aws-sectors"
                 >
                     <ScrollEntrance>
-                        <div className={SECTION_HEAD}>
+                        <div className="mb-8 grid grid-cols-1 items-end gap-4 md:mb-10 md:grid-cols-2 md:gap-8 lg:gap-12">
                             <h2 id="aws-sectors" className={H2}>
                                 Built for local governments, farms, and researchers
                             </h2>
@@ -685,31 +695,58 @@ export default function WeatherStations() {
                                 .
                             </p>
                         </div>
-                        <div className="grid grid-cols-1 gap-x-12 gap-y-9 md:grid-cols-2">
-                            {sectorUseCases.map((sector) => (
-                                <article
-                                    key={sector.title}
-                                    className="flex flex-col items-start border-t border-slate-300 pt-6"
-                                >
-                                    <h3 className="m-0 inline-flex items-center gap-2.5 text-[18px] font-bold leading-[1.4] text-slate-900">
-                                        <span
-                                            className="size-2 shrink-0 rounded-full bg-[#479295]"
-                                            aria-hidden="true"
-                                        />
-                                        {sector.title}
-                                    </h3>
-                                    <p className="m-0 mt-2.5 mb-2 text-pretty text-[15px] leading-[1.65] text-slate-700">
-                                        {sector.description}
-                                    </p>
-                                    <Link
-                                        href={sector.linkHref}
-                                        className={clsx(TEXT_LINK, "mt-auto")}
-                                    >
-                                        {sector.linkLabel}
-                                    </Link>
-                                </article>
-                            ))}
-                        </div>
+                        <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-2 lg:gap-6">
+                            {sectorUseCases.map((sector) => {
+                                const Icon = SECTOR_ICONS[sector.id] ?? Activity;
+
+                                return (
+                                    <li key={sector.title} className="flex">
+                                        <Link
+                                            href={sector.linkHref}
+                                            className={clsx(
+                                                "group flex h-full w-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[border-color,background-color,box-shadow,transform] duration-150 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] hover:border-slate-300 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)] active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:transform-none",
+                                                FOCUS_BLUE
+                                            )}
+                                        >
+                                            <div>
+                                                <div className="flex items-center justify-between gap-4">
+                                                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-slate-50 text-slate-600 transition-colors duration-150 group-hover:border-[#1d4ed8]/20 group-hover:bg-[#eff6ff] group-hover:text-[#1d4ed8]">
+                                                        <Icon
+                                                            className="size-[18px]"
+                                                            strokeWidth={1.5}
+                                                            aria-hidden="true"
+                                                        />
+                                                    </span>
+                                                    {/* <span className="inline-flex items-center gap-2 text-[13px] font-normal text-slate-500">
+                                                        <span
+                                                            className="size-1.5 shrink-0 rounded-full bg-[#479295]"
+                                                            aria-hidden="true"
+                                                        />
+                                                        {sector.stream}
+                                                    </span> */}
+                                                </div>
+                                                <h3 className="m-0 mt-5 text-[18px] font-semibold leading-[1.35] tracking-[-0.01em] text-slate-900 transition-colors duration-150 group-hover:text-[#1d4ed8]">
+                                                    {sector.title}
+                                                </h3>
+                                                <p className="m-0 mt-2 text-pretty text-[15px] leading-[1.6] text-slate-600">
+                                                    {sector.description}
+                                                </p>
+                                            </div>
+                                            <div className="mt-6 flex items-center justify-between gap-4 border-t border-slate-100 pt-4">
+                                                <span className="text-[14px] font-medium text-[#1d4ed8]">
+                                                    {sector.linkLabel}
+                                                </span>
+                                                <ArrowRight
+                                                    className="size-4 shrink-0 text-[#1d4ed8] transition-transform duration-150 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:transform-none"
+                                                    strokeWidth={1.5}
+                                                    aria-hidden="true"
+                                                />
+                                            </div>
+                                        </Link>
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     </ScrollEntrance>
                 </section>
 
