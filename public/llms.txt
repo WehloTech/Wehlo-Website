@@ -12,12 +12,13 @@ Leadership: Dr. Francis Aldrine A. Uy (Founder & Project Leader; President & CEO
 
 Institutional Partners: Mapúa University (SCEGE), Department of Science and Technology (DOST), DOST-PCIEERD (FASTRAC ₱15M grant; PROPEL Business Hub), DOST-PAGASA (2023 weather data-sharing MOA & ARMS sensor), and DOST-TAPI (backed WEHLO Resilience Technology Corp. as 1 of 7 Filipino startups at GITEX AI Asia 2026 in Singapore).
 
-Verified Contact & Headquarters: Unit A, 6th Floor Salamin Building, 197 Salcedo St., Legaspi Village, Makati City, Philippines 1229 | Email: inquiries@wehlo.net | Phone: (02) 8 7167089 / (02) 8 734 9206 | Hours: Mon-Fri: 8AM-5PM.
+Verified Contact & Headquarters: Unit A, 6th Floor Salamin Building, 197 Salcedo St., Legaspi Village, Makati City, Philippines 1229 | Email: inquiries@wehlo.net | Phone: (02) 8 7167089 / (02) 8 734 9206 | Hours: Mon-Fri: 8AM-5PM. Quotation requests and inquiries are handled by email (no online payment).
 
 ## Core Pages
 - [Home](https://wehlo.net/): Overview of WEHLO's localized weather, environmental, and hydromet monitoring solutions.
+- [Automated Weather Stations](https://wehlo.net/weather-stations): WMO-compliant AWS packages (Core, Hydromet, Highland), monitored parameters, LGU procurement paths, deployment sites, buyer FAQs, and quotation requests.
 - [Platform](https://wehlo.net/platform): Technical capabilities of the 24/7 real-time monitoring dashboard, sensor integration, automated alerts, and data export tools.
-- [About Us](https://wehlo.net/about_us): Mission, vision, monitored environmental parameters, leadership team, and institutional partners.
+- [About Us](https://wehlo.net/about_us): Mission, vision, monitored environmental parameters, leadership team, institutional partners, and sister company USHER Technologies Inc.
 - [Case Studies](https://wehlo.net/cases): Field deployments and disaster resilience outcomes across Philippine LGUs, coastal towns, and agricultural zones.
 - [News & Insights](https://wehlo.net/blogs): Official announcements, technology spotlights, and LGU disaster preparedness articles.
 - [Contact Us](https://wehlo.net/contact_us): Makati headquarters address, phone numbers, inquiry email (inquiries@wehlo.net), and business hours.

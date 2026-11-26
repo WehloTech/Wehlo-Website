@@ -1,24 +1,13 @@
 import { Link, usePage } from "@inertiajs/react";
 import SeoHead from "@/components/SeoHead";
 import MainLayout from "@/Layouts/MainLayout";
-import { Dot } from "lucide-react";
-import { Facebook, Instagram, Linkedin } from "lucide-react"; // Ensure all used icons are imported
-import { useForm } from "@inertiajs/react";
-import Swal from "sweetalert2";
+import { Facebook, Instagram, Linkedin, Mail } from "lucide-react";
 import { motion } from "motion/react";
-import AnimatedButton from "@/components/AnimatedButton";
-import React, { useEffect, useRef } from "react"; // Import useEffect and useRef
-import { useHighlightQuery } from "@/hooks/useHighlightQuery"; // Import the custom hook
+import React, { useEffect, useRef } from "react";
+import { useHighlightQuery } from "@/hooks/useHighlightQuery";
+import { INQUIRY_EMAIL, generalInquiryMailto } from "@/data/contact";
 
 export default function ContactUs() {
-    const { data, setData, post, processing, errors, reset } = useForm({
-        full_name: "",
-        email_address: "",
-        organization: "",
-        subject: "",
-        message: "",
-    });
-
     const { url } = usePage(); // Get the current URL from Inertia
     const queryParams = new URLSearchParams(window.location.search);
     const searchQuery = queryParams.get("q"); // Get the 'q' parameter from the URL
@@ -150,12 +139,15 @@ export default function ContactUs() {
                                                     searchQuery
                                                 )}
                                             </span>
-                                            <span className="text-sm text-blue-700">
+                                            <a
+                                                href={generalInquiryMailto}
+                                                className="text-sm text-blue-700 hover:underline"
+                                            >
                                                 {highlightText(
-                                                    "inquiries@wehlo.net",
+                                                    INQUIRY_EMAIL,
                                                     searchQuery
                                                 )}
-                                            </span>
+                                            </a>
                                         </div>
                                     </div>
                                     <div className="flex items-center space-x-4">
@@ -244,162 +236,47 @@ export default function ContactUs() {
                                     </ul>
                                 </div>
                             </div>
-                            <div className="p-4 space-y-4 bg-[#f1f1f1] rounded-xl">
+                            <div className="flex flex-col justify-center p-6 space-y-5 bg-[#f1f1f1] rounded-xl md:p-8">
                                 <div className="flex">
                                     <span className="flex items-center px-4 py-2 space-x-2 text-sm bg-white border border-black rounded-full">
-                                        <span>
-                                            <button className="bg-black rounded-full size-2"></button>
-                                        </span>
-                                        <span>Contact Form</span>
+                                        <span className="bg-black rounded-full size-2" aria-hidden="true"></span>
+                                        <span>Email Us</span>
                                     </span>
                                 </div>
-                                <h1 className="text-3xl font-bold text-blue-700">
+                                <h2 className="text-3xl font-bold text-blue-700">
                                     {highlightText(
-                                        "Send Us a Message",
+                                        "Send Us an Email",
                                         searchQuery
                                     )}
-                                </h1>
-                                <p className="">
+                                </h2>
+                                <p>
                                     {highlightText(
-                                        "Share your inquiries or feedback using the form below. Our team will respond within 1-2 business days.",
+                                        "Email your inquiries, partnership ideas, or feedback and our team will respond within 1-2 business days.",
                                         searchQuery
                                     )}
                                 </p>
-
-                                <form
-                                    onSubmit={(e) => {
-                                        e.preventDefault();
-                                        post(route("store.contacts"), {
-                                            preserveScroll: true,
-                                            onSuccess: () => {
-                                                Swal.fire({
-                                                    icon: "success",
-                                                    title: "Message Sent!",
-                                                    text: "We will get back to you shortly.",
-                                                    confirmButtonColor:
-                                                        "#3085d6",
-                                                });
-                                                reset();
-                                            },
-                                            onError: () => {
-                                                Swal.fire({
-                                                    icon: "error",
-                                                    title: "Submission Failed",
-                                                    text: "Please check the form for errors.",
-                                                    confirmButtonColor: "#d33",
-                                                });
-                                            },
-                                        });
-                                    }}
-                                    className="space-y-4"
-                                >
-                                    <div>
-                                        <input
-                                            type="text"
-                                            className="w-full bg-transparent placeholder-gray-400 border border-[#00AAFF] rounded-full"
-                                            placeholder="Full Name"
-                                            value={data.full_name}
-                                            onChange={(e) =>
-                                                setData(
-                                                    "full_name",
-                                                    e.target.value
-                                                )
-                                            }
-                                        />
-                                        {errors.full_name && (
-                                            <div className="text-sm text-red-500">
-                                                {errors.full_name}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <input
-                                            type="email"
-                                            className="w-full bg-transparent placeholder-gray-400 border border-[#00AAFF] rounded-full"
-                                            placeholder="Email Address"
-                                            value={data.email_address}
-                                            onChange={(e) =>
-                                                setData(
-                                                    "email_address",
-                                                    e.target.value
-                                                )
-                                            }
-                                        />
-                                        {errors.email_address && (
-                                            <div className="text-sm text-red-500">
-                                                {errors.email_address}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <input
-                                            type="text"
-                                            className="w-full bg-transparent placeholder-gray-400 border border-[#00AAFF] rounded-full"
-                                            placeholder="Organization (optional)"
-                                            value={data.organization}
-                                            onChange={(e) =>
-                                                setData(
-                                                    "organization",
-                                                    e.target.value
-                                                )
-                                            }
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <input
-                                            type="text"
-                                            className="w-full bg-transparent placeholder-gray-400 border border-[#00AAFF] rounded-full"
-                                            placeholder="Subject"
-                                            value={data.subject}
-                                            onChange={(e) =>
-                                                setData(
-                                                    "subject",
-                                                    e.target.value
-                                                )
-                                            }
-                                        />
-                                        {errors.subject && (
-                                            <div className="text-sm text-red-500">
-                                                {errors.subject}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <textarea
-                                            rows={6}
-                                            className="w-full bg-transparent placeholder-gray-400 border border-[#00AAFF] rounded-2xl"
-                                            placeholder="Message"
-                                            value={data.message}
-                                            onChange={(e) =>
-                                                setData(
-                                                    "message",
-                                                    e.target.value
-                                                )
-                                            }
-                                        ></textarea>
-                                        {errors.message && (
-                                            <div className="text-sm text-red-500">
-                                                {errors.message}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <AnimatedButton
-                                        text={
-                                            processing
-                                                ? "Sending..."
-                                                : "Send Message"
-                                        }
-                                        className="font-thin text-white bg-blue-600 hover:text-blue-600"
-                                        bgColor="bg-white"
-                                        textColor=""
-                                        disabled={processing}
-                                    />
-                                </form>
+                                <div className="flex flex-col gap-3 sm:flex-row">
+                                    <a
+                                        href={generalInquiryMailto}
+                                        className="inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold text-white transition-colors bg-blue-700 rounded-full min-h-11 hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                                    >
+                                        <Mail className="size-5" aria-hidden="true" />
+                                        Email an Inquiry
+                                    </a>
+                                    <Link
+                                        href="/weather-stations#aws-quote"
+                                        className="inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold text-blue-700 transition-colors bg-white border border-blue-700 rounded-full min-h-11 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                                    >
+                                        Request a Quotation
+                                    </Link>
+                                </div>
+                                <p className="text-sm text-gray-600 break-words">
+                                    Opens your email app addressed to{" "}
+                                    <a href={generalInquiryMailto} className="font-semibold text-blue-700 underline underline-offset-2">
+                                        {INQUIRY_EMAIL}
+                                    </a>
+                                    . If it doesn't open, email us directly at that address.
+                                </p>
                             </div>
                         </div>
                     </div>

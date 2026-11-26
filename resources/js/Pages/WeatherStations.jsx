@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Head, Link, usePage } from "@inertiajs/react";
-import { ChevronDown, ExternalLink } from "lucide-react";
+import { Check, ChevronDown, ExternalLink, Mail, Minus, Plus } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import MainLayout from "@/Layouts/MainLayout";
 import SeoHead from "@/components/SeoHead";
@@ -11,10 +11,13 @@ import {
     deployments,
     howItWorksSteps,
     monitoredParameters,
+    procurementPaths,
     references,
     sectorUseCases,
     standardCredentials,
+    stationPackages,
 } from "@/data/weatherStations";
+import { INQUIRY_CC, INQUIRY_EMAIL, buildMailto } from "@/data/contact";
 
 const stationImages = {
     hero: {
@@ -63,7 +66,7 @@ function StationImage({ image, className = "" }) {
                 width={image.width}
                 height={image.height}
                 loading={image.loading || "lazy"}
-                fetchPriority={image.fetchPriority || "auto"}
+                fetchpriority={image.fetchPriority || "auto"}
                 decoding={image.decoding || "async"}
                 onError={() => setFailed(true)}
                 className="ws-media-img"
@@ -86,6 +89,107 @@ function ScrollEntrance({ children, className = "ws-wrap" }) {
         >
             {children}
         </motion.div>
+    );
+}
+
+const MAX_QTY = 99;
+
+function QuoteBuilder() {
+    const [quantities, setQuantities] = useState({ core: 1 });
+    const [procurement, setProcurement] = useState(procurementPaths[0]);
+    const [location, setLocation] = useState("");
+
+    const selected = stationPackages.filter((pkg) => (quantities[pkg.id] || 0) > 0);
+    const totalUnits = selected.reduce((sum, pkg) => sum + quantities[pkg.id], 0);
+
+    const setQty = (id, qty) =>
+        setQuantities((current) => ({ ...current, [id]: Math.max(0, Math.min(MAX_QTY, qty)) }));
+
+    const mailto = buildMailto({
+        subject: `Request for Quotation: WEHLO Automated Weather Stations (${totalUnits} unit${totalUnits === 1 ? "" : "s"})`,
+        body: [
+            "Hello WEHLO team,",
+            "",
+            "I would like to request a quotation for automated weather stations.",
+            "",
+            "Requested stations:",
+            ...selected.map((pkg) => `- ${pkg.name} x ${quantities[pkg.id]}`),
+            "",
+            `Procurement / funding: ${procurement}`,
+            `Project location: ${location.trim() || ""}`,
+            "",
+            "Name:",
+            "Position:",
+            "Organization:",
+            "Contact number:",
+            "",
+            "Additional details (site notes, timeline, budget year):",
+            "",
+        ].join("\n"),
+    });
+
+    return (
+        <div className="ws-quote-grid">
+            <fieldset className="ws-quote-packages">
+                <legend className="ws-quote-legend">1. Choose stations and quantity</legend>
+                {stationPackages.map((pkg) => {
+                    const qty = quantities[pkg.id] || 0;
+                    return (
+                        <div key={pkg.id} className={`ws-package${qty > 0 ? " is-selected" : ""}`}>
+                            <div className="ws-package-info">
+                                <h3>{pkg.name}</h3>
+                                <p>{pkg.summary}</p>
+                                <ul className="ws-package-includes">
+                                    {pkg.includes.map((item) => (
+                                        <li key={item}><Check aria-hidden="true" />{item}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div className="ws-stepper" role="group" aria-label={`${pkg.name} quantity`}>
+                                <button type="button" onClick={() => setQty(pkg.id, qty - 1)} disabled={qty === 0} aria-label={`Remove one ${pkg.name}`}>
+                                    <Minus aria-hidden="true" />
+                                </button>
+                                <output aria-live="polite">{qty}</output>
+                                <button type="button" onClick={() => setQty(pkg.id, qty + 1)} disabled={qty === MAX_QTY} aria-label={`Add one ${pkg.name}`}>
+                                    <Plus aria-hidden="true" />
+                                </button>
+                            </div>
+                        </div>
+                    );
+                })}
+            </fieldset>
+
+            <aside className="ws-quote-summary" aria-labelledby="aws-quote-summary">
+                <h3 id="aws-quote-summary">2. Your quotation request</h3>
+                {selected.length > 0 ? (
+                    <ul className="ws-quote-lines">
+                        {selected.map((pkg) => (
+                            <li key={pkg.id}><span>{pkg.name}</span><span>&times; {quantities[pkg.id]}</span></li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="ws-quote-empty">Add at least one station to request a quotation.</p>
+                )}
+                <label className="ws-field">
+                    <span>Procurement or funding</span>
+                    <select value={procurement} onChange={(e) => setProcurement(e.target.value)}>
+                        {procurementPaths.map((path) => <option key={path}>{path}</option>)}
+                    </select>
+                </label>
+                <label className="ws-field">
+                    <span>Project location <small>(optional)</small></span>
+                    <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Guiuan, Eastern Samar" maxLength={120} />
+                </label>
+                {totalUnits > 0 ? (
+                    <a href={mailto} className="ws-button ws-quote-button"><Mail aria-hidden="true" />Request a Quotation</a>
+                ) : (
+                    <span className="ws-button ws-quote-button is-disabled" aria-disabled="true"><Mail aria-hidden="true" />Request a Quotation</span>
+                )}
+                <p className="ws-quote-note">
+                    Opens your email app with a pre-filled request to <a href={buildMailto()} className="ws-link">{INQUIRY_EMAIL}</a> (cc {INQUIRY_CC.join(", ")}). No payment is taken online. Our team replies with a formal quotation.
+                </p>
+            </aside>
+        </div>
     );
 }
 
@@ -236,7 +340,7 @@ export default function WeatherStations() {
                             <h1 id="aws-title">Automated weather stations (AWS) <span>for Philippine communities</span></h1>
                             <div className="ws-hero-intro">
                                 <p>WEHLO builds solar-powered weather stations across the Philippines. Their hyper localized 24/7 rainfall, temperature, wind, and river readings help local governments, farms, and researchers act early.</p>
-                                <Link href="/contact_us" className="ws-button">Request a Demo</Link>
+                                <a href="#aws-quote" className="ws-button">Request a Quotation</a>
                             </div>
                             <StationImage image={stationImages.hero} className="ws-hero-media" />
                         </div>
@@ -356,11 +460,21 @@ export default function WeatherStations() {
                     </ScrollEntrance>
                 </section>
 
+                <section className="ws-section ws-quote" id="aws-quote" aria-labelledby="aws-quote-title">
+                    <ScrollEntrance className="ws-wrap">
+                        <div className="ws-section-head">
+                            <h2 id="aws-quote-title">Request a quotation</h2>
+                            <p>Pick the stations your area needs and how many. We'll prepare a formal quotation covering hardware, installation, platform access, and support.</p>
+                        </div>
+                        <QuoteBuilder />
+                    </ScrollEntrance>
+                </section>
+
                 <section className="ws-section ws-faq" aria-labelledby="aws-faq">
                     <ScrollEntrance className="ws-wrap ws-faq-grid">
                         <div className="ws-faq-intro">
-                            <h2 id="aws-faq">Automated weather station FAQs</h2>
-                            <p>For local governments, disaster offices, agriculture teams, and sponsors.</p>
+                            <h2 id="aws-faq">Buying a WEHLO weather station: FAQs</h2>
+                            <p>Pricing, procurement, installation, and support for local governments, agencies, companies, and sponsors.</p>
                         </div>
                         <div className="ws-faq-list">
                             {awsFaqs.map((faq, index) => {
@@ -400,7 +514,7 @@ export default function WeatherStations() {
                         <h2 id="aws-contact">Plan your community's weather station</h2>
                         <div className="ws-close-bottom">
                             <p>Talk to our Makati City team for site specifications, local government procurement guides, or WEHLO for EVERY JUAN sponsorship details.</p>
-                            <Link href="/contact_us" className="ws-button">Request a Demo</Link>
+                            <a href="#aws-quote" className="ws-button">Request a Quotation</a>
                         </div>
                     </ScrollEntrance>
                 </section>

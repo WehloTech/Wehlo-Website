@@ -256,6 +256,10 @@ With a focus on safety, awareness, and sustainability, we aim to support disaste
                         'content' => 'Transform raw environmental data into visual insights and downloadable reports for smarter, data-driven decision-making.'
                     ],
                     [
+                        'subtitle' => 'Sister Company: USHER Technologies Inc.',
+                        'content' => 'WEHLO is the sister company of USHER Technologies Inc. (usher.ph), which provides 24/7 structural health monitoring and earthquake recording instruments. Together they offer the Unified Resilience Platform.'
+                    ],
+                    [
                         'subtitle' => 'Partners & Collaborators',
                         'content' => 'Information about partners and collaborators will be displayed here.'
                     ],
@@ -424,15 +428,15 @@ With a focus on safety, awareness, and sustainability, we aim to support disaste
                     ],
                     [
                         'subtitle' => 'Office Address',
-                        'content' => 'Office Address: 123 Climate Tech Park, Greenbelt City, Philippines'
+                        'content' => 'Office Address: Unit A, 6th Floor Salamin Building, 197 Salcedo St., Legaspi Village, Makati City, Philippines'
                     ],
                     [
                         'subtitle' => 'Social Media Presence',
                         'content' => 'Follow Us on Social Media.'
                     ],
                     [
-                        'subtitle' => 'Message Form',
-                        'content' => 'Send Us a Message: Share your inquiries or feedback using the form below. Our team will respond within 1-2 business days.'
+                        'subtitle' => 'Email Us',
+                        'content' => 'Send Us an Email: Email your inquiries, partnership ideas, feedback, or quotation requests to inquiries@wehlo.net. Our team will respond within 1-2 business days.'
                     ],
                     [
                         'subtitle' => 'Contact Page Purpose',
