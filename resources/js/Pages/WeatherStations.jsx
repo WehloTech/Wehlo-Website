@@ -293,7 +293,7 @@ export default function WeatherStations() {
             </Head>
             <div className="ws-page bg-white text-slate-900">
                 <section
-                    className="relative isolate -mt-2 flex min-h-[calc(100svh-72px)] scroll-mt-24 flex-col justify-start overflow-hidden bg-white pt-0 pb-10 md:pb-12 lg:mt-4 lg:min-h-[min(calc(100svh-96px),710px)] lg:justify-end lg:pt-9 lg:pb-11 xl:pt-12 xl:pb-14"
+                    className="relative isolate -mt-2 flex min-h-[calc(100svh-72px)] scroll-mt-24 flex-col justify-start overflow-hidden bg-white pt-0 pb-10 md:pb-12 lg:mt-4 lg:min-h-[min(calc(100svh-96px),820px)] lg:justify-end lg:pt-9 lg:pb-11 xl:pt-12 xl:pb-14"
                     aria-labelledby="aws-title"
                     data-enter
                 >
@@ -344,28 +344,28 @@ export default function WeatherStations() {
                 </section>
 
                 <section
-                    className="scroll-mt-24 bg-white py-10 md:pt-14 md:pb-16 lg:pt-[104px] lg:pb-16"
+                    className="scroll-mt-24 bg-white py-12 md:py-[72px] lg:py-20"
                     aria-labelledby="aws-overview"
                 >
                     <ScrollEntrance>
                         <h2
                             id="aws-overview"
-                            className={clsx(H2, "mb-7 max-w-[720px] text-left md:mb-9")}
+                            className={clsx(H2, "mb-6 max-w-[720px] text-left md:mb-8")}
                         >
                             What an AWS is, and how it runs
                         </h2>
-                        <div className="grid grid-cols-1 items-center gap-7 md:grid-cols-2 md:gap-8 lg:gap-12">
-                            <div className="grid content-start gap-5">
+                        <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2 md:gap-8 lg:gap-12">
+                            <div className="grid content-start gap-7">
                                 <p className={BODY_P}>
                                     A WEHLO AWS is a solar-powered field station that logs
                                     barangay-level rainfall, wind, temperature, and river conditions
                                     24/7—adding local ground truth to regional forecasts.
                                 </p>
-                                <ol className="mt-1 list-none border-t border-slate-200 p-0">
+                                <ol className="m-0 list-none border-t border-slate-200 p-0">
                                     {howItWorksSteps.map((step, index) => (
                                         <li
                                             key={step.title}
-                                            className="grid grid-cols-[28px_minmax(0,1fr)] items-baseline gap-3 border-b border-slate-200 py-4"
+                                            className="grid grid-cols-[28px_minmax(0,1fr)] items-baseline gap-3 border-b border-slate-200 py-5"
                                         >
                                             <span
                                                 className="text-[13px] font-bold tabular-nums text-[#1d4ed8]"
@@ -388,8 +388,8 @@ export default function WeatherStations() {
                             {/* Field installation photograph slot. */}
                             <StationImage
                                 image={stationImages.overview}
-                                className="flex min-h-[280px] items-center justify-center rounded-none bg-transparent md:min-h-[440px]"
-                                imgClassName="object-contain max-h-[560px]"
+                                className="flex items-start justify-center rounded-none bg-transparent"
+                                imgClassName="object-contain max-h-[440px] md:max-h-[520px] lg:max-h-[559px]"
                             />
                         </div>
                     </ScrollEntrance>
