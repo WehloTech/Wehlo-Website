@@ -21,9 +21,11 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import MainLayout from "@/Layouts/MainLayout";
 import ParameterDiagram from "@/components/ParameterDiagram";
 import SeoHead from "@/components/SeoHead";
+import StationsMap from "@/components/StationsMap";
 import { useHighlightQuery } from "@/hooks/useHighlightQuery";
 import "../../css/weather-stations.css";
 import {
+    PHILIPPINES_MAP_VIEW,
     awsFaqs,
     deployments,
     howItWorksSteps,
@@ -165,6 +167,7 @@ export default function WeatherStations() {
     const [openFaqs, setOpenFaqs] = useState(() => new Set([0]));
     const [heroImageFailed, setHeroImageFailed] = useState(false);
     const [activeParameter, setActiveParameter] = useState(0);
+    const [selectedDeploymentId, setSelectedDeploymentId] = useState(null);
     const selectedParameter = monitoredParameters[activeParameter] ?? monitoredParameters[0];
     const coreParameters = monitoredParameters
         .map((item, index) => ({ ...item, index }))
@@ -751,7 +754,7 @@ export default function WeatherStations() {
                 </section>
 
                 <section
-                    className="scroll-mt-24 bg-white py-10 md:py-16"
+                    className="scroll-mt-24 bg-white py-12 md:py-20"
                     aria-labelledby="aws-deployments"
                 >
                     <ScrollEntrance>
@@ -759,34 +762,17 @@ export default function WeatherStations() {
                             <h2 id="aws-deployments" className={H2}>
                                 Active stations across the Philippines
                             </h2>
-                            <p className={BODY_P}>
-                                Operating across coastal towns, farms, urban rivers, and highlands
-                                in Luzon and the Visayas.
-                            </p>
+
                         </div>
-                        <ul className="m-0 grid list-none grid-cols-1 gap-x-12 border-t border-slate-200 p-0 md:grid-cols-2">
-                            {deployments.map((site) => (
-                                <li
-                                    key={site.location}
-                                    className="flex flex-col items-start border-b border-slate-200 py-[22px]"
-                                >
-                                    <h3 className="m-0 text-[18px] font-bold leading-[1.4] text-slate-900">
-                                        {site.location}
-                                    </h3>
-                                    <p className="m-0 mt-1.5 text-pretty text-[15px] leading-[1.65] text-slate-700">
-                                        {site.focus}
-                                    </p>
-                                    {site.href && (
-                                        <Link
-                                            href={site.href}
-                                            className={clsx(TEXT_LINK, "mt-1.5")}
-                                        >
-                                            {site.linkLabel}
-                                        </Link>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
+
+                        <StationsMap
+                            sites={deployments}
+                            selectedId={selectedDeploymentId}
+                            onSelect={setSelectedDeploymentId}
+                            onReset={() => setSelectedDeploymentId(null)}
+                            overview={PHILIPPINES_MAP_VIEW}
+                            reduceMotion={Boolean(reduceMotion)}
+                        />
                     </ScrollEntrance>
                 </section>
 

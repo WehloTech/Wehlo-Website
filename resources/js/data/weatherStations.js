@@ -135,40 +135,38 @@ export const sectorUseCases = [
     },
 ];
 
+export const PHILIPPINES_MAP_VIEW = {
+    center: [121.31, 14.75],
+    zoom: 8.5,
+};
+
 export const deployments = [
     {
-        location: "Infanta & General Nakar, Quezon",
+        id: "mapua-intramuros",
+        location: "Mapúa University, Intramuros",
+        region: "Metro Manila",
+        coordinates: [120.978075, 14.590491],
+        zoom: 14,
+        focus: "Research and development reference station at Mapúa University.",
+        href: null,
+    },
+    {
+        id: "infanta-quezon",
+        location: "Infanta, Quezon",
+        region: "CALABARZON",
+        coordinates: [121.648889, 14.7463888],
+        zoom: 11.5,
         focus: "Localized flood and weather monitoring (2024 DOST rollout).",
         href: null,
     },
     {
-        location: "Pantabangan & Angat",
-        focus: "Watershed and reservoir tracking in Nueva Ecija and Bulacan.",
+        id: "angat-bulacan",
+        location: "Angat, Bulacan",
+        region: "Central Luzon",
+        coordinates: [120.991389, 14.919444],
+        zoom: 11.5,
+        focus: "Watershed and reservoir tracking in Bulacan.",
         href: null,
-    },
-    {
-        location: "Guiuan, Eastern Samar",
-        focus: "Shoreline wind, humidity, and heavy rain with Guiuan DRRMO.",
-        href: "/cases_details/1",
-        linkLabel: "Case study",
-    },
-    {
-        location: "Nueva Ecija",
-        focus: "Provincial rainfall mapping with the Agriculture Office.",
-        href: "/cases_details/2",
-        linkLabel: "Case study",
-    },
-    {
-        location: "Brgy. San Roque, Marikina City",
-        focus: "Real-time river water level and community SMS flood alerts.",
-        href: "/cases_details/3",
-        linkLabel: "Case study",
-    },
-    {
-        location: "Baguio City, Benguet",
-        focus: "Upland stations with highland fog and humidity sensors.",
-        href: "/cases_details/4",
-        linkLabel: "Case study",
     },
 ];
 
