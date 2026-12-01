@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Head, Link, usePage } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import clsx from "clsx";
 import {
     Activity,
@@ -523,16 +523,7 @@ export default function WeatherStations() {
 
     return (
         <MainLayout>
-            <SeoHead />
-            <Head>
-                <script
-                    head-key="ld-json-weather-stations"
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{
-                        __html: JSON.stringify(schemaGraph).replace(/</g, "\\u003c"),
-                    }}
-                />
-            </Head>
+            <SeoHead structured_data={schemaGraph} />
             <div className="ws-page bg-white text-slate-900">
                 <section
                     className="relative isolate scroll-mt-24 bg-white pb-8 md:pb-10 lg:pb-12"
@@ -610,14 +601,14 @@ export default function WeatherStations() {
                             id="aws-overview"
                             className={clsx(H2, "mb-6 max-w-[720px] text-left md:mb-8")}
                         >
-                            What an AWS is, and how it runs
+                            How an automated weather station runs
                         </h2>
                         <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2 md:gap-8 lg:gap-12">
                             <div className="grid content-start gap-7">
                                 <p className={BODY_P}>
-                                    A WEHLO AWS is a solar-powered field station that logs
-                                    barangay-level rainfall, wind, temperature, and river conditions
-                                    24/7—adding local ground truth to regional forecasts.
+                                    A WEHLO automatic weather station runs on solar power to log
+                                    barangay-level rainfall, wind, temperature, and flood monitoring
+                                    data 24/7 for local early warning.
                                 </p>
                                 <ol className="m-0 list-none border-t border-slate-200 p-0">
                                     {howItWorksSteps.map((step, index) => (

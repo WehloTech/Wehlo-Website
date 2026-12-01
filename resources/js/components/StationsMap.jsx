@@ -221,6 +221,13 @@ export default function StationsMap({
                 className="border-t border-slate-200/80 bg-white px-5 py-4"
                 aria-live="polite"
             >
+                <ul className="sr-only" aria-label="Active station locations">
+                    {sites.map((site) => (
+                        <li key={site.id}>
+                            {site.location}, {site.region}: {site.focus}
+                        </li>
+                    ))}
+                </ul>
                 {selectedSite ? (
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                         <div className="min-w-0">
