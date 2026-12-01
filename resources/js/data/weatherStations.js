@@ -1,39 +1,66 @@
 export const monitoredParameters = [
     {
+        id: "rainfall",
         name: "Rainfall",
+        unit: "mm/hr",
+        unitLabel: "Millimeters per hour",
         detail: "Tracks barangay-level rain intensity and totals to flag flash floods early.",
     },
     {
+        id: "air-temperature",
         name: "Air Temperature",
+        unit: "°C",
+        unitLabel: "Degrees Celsius",
         detail: "Tracks local heat and cold spikes for health advisories, frost watch, and crop planning.",
     },
     {
+        id: "air-humidity",
         name: "Air Humidity",
+        unit: "% RH",
+        unitLabel: "Relative humidity",
         detail: "Measures moisture in the air for storm tracking, fog watch, and heat index estimates.",
     },
     {
+        id: "barometric-pressure",
         name: "Barometric Pressure",
+        unit: "hPa",
+        unitLabel: "Hectopascals",
         detail: "Spots drops in air pressure that signal approaching low-pressure areas and tropical cyclones.",
     },
     {
+        id: "wind-speed",
         name: "Wind Speed",
+        unit: "m/s",
+        unitLabel: "Meters per second",
         detail: "Measures sustained winds and gusts during monsoons and typhoons for coastal and structural safety.",
     },
     {
+        id: "wind-direction",
         name: "Wind Direction",
+        unit: "0°–360°",
+        unitLabel: "Compass azimuth",
         detail: "Tracks wind shifts across valleys, shorelines, and city corridors.",
     },
     {
+        id: "soil-moisture",
         name: "Soil Moisture",
+        unit: "% VWC",
+        unitLabel: "Volumetric water content",
         detail: "Measures how soaked the ground is to guide farm irrigation and spot landslide-prone slopes.",
     },
     {
+        id: "river-water-level",
         name: "River Water Level",
+        unit: "m",
+        unitLabel: "Stage height in meters",
         optional: true,
         detail: "Tracks rising rivers and streams in real time so flood-prone communities can evacuate earlier.",
     },
     {
+        id: "water-flow-velocity",
         name: "Water Flow Velocity",
+        unit: "m/s",
+        unitLabel: "Stream velocity",
         optional: true,
         detail: "Measures how fast streams and rivers are moving to gauge flood runoff during heavy rain.",
     },
@@ -42,15 +69,15 @@ export const monitoredParameters = [
 export const howItWorksSteps = [
     {
         title: "Measure on site",
-        detail: "Field sensors track rain, wind, temperature, soil moisture, and rising rivers around the clock without manual checks.",
+        detail: "Sensors log rain, wind, temperature, soil moisture, and river levels around the clock.",
     },
     {
-        title: "Check and store",
-        detail: "An onboard unit verifies each reading and saves a local copy even when mobile signal drops.",
+        title: "Verify and store locally",
+        detail: "An onboard logger checks each reading and saves a copy if signal drops.",
     },
     {
-        title: "Send live on solar power",
-        detail: "Solar panels and battery backup keep the station running while cellular or wireless links send updates to the WEHLO Platform.",
+        title: "Transmit on solar power",
+        detail: "Solar panels and backup batteries power live updates to the WEHLO Platform.",
     },
 ];
 
@@ -65,79 +92,81 @@ export const standardCredentials = [
     },
     {
         label: "Research origin",
-        value: "Mapúa University civil and environmental engineering, PHP 15M DOST-PCIEERD FASTRAC grant (May 2024)",
-    },
-    {
-        label: "Commercial operator",
-        value: "WEHLO Resilience Technology Corp.",
+        value: "Mapúa University, PHP 15M DOST-PCIEERD grant",
     },
 ];
 
 export const sectorUseCases = [
     {
-        title: "Local governments and disaster offices (LGUs & DRRMOs)",
+        id: "lgu",
+        title: "LGUs & DRRMOs",
+        stream: "Rainfall & river stage",
         description:
-            "Municipal, city, and provincial disaster teams track local rainfall and rising rivers within their own boundaries, adding barangay-level detail to regional forecasts.",
+            "Track barangay-level rainfall and rising rivers within municipal boundaries.",
         linkHref: "/cases",
-        linkLabel: "See local government case studies",
+        linkLabel: "LGU case studies",
     },
     {
-        title: "Agriculture and irrigation offices",
+        id: "agriculture",
+        title: "Agriculture & irrigation",
+        stream: "Rain, soil & heat logs",
         description:
-            "Provincial agriculture offices and farming groups use local rain, soil moisture, temperature, and humidity records to time planting, plan irrigation in dry spells, and cut crop losses.",
+            "Use local rain, soil moisture, and heat logs to time planting and irrigation.",
         linkHref: "/cases_details/2",
-        linkLabel: "Read Nueva Ecija study",
+        linkLabel: "Nueva Ecija study",
     },
     {
-        title: "Coastal and flood-prone communities",
+        id: "coastal",
+        title: "Coastal & flood-prone communities",
+        stream: "Wind, rain & SMS alerts",
         description:
-            "Coastal towns and riverside barangays pair wind, rain, and river-level sensors with automatic SMS and dashboard alerts when conditions turn dangerous.",
+            "Pair wind, rain, and river sensors with automated SMS flood warnings.",
         linkHref: "/cases_details/3",
-        linkLabel: "Read Marikina flood study",
+        linkLabel: "Marikina flood study",
     },
     {
-        title: "Universities and climate researchers",
+        id: "research",
+        title: "Universities & researchers",
+        stream: "Continuous log export",
         description:
-            "Schools and engineering teams export continuous station records for watershed studies, local climate research, and student projects.",
+            "Export continuous station logs for watershed and local climate studies.",
         linkHref: "/platform",
-        linkLabel: "Explore the data platform",
+        linkLabel: "WEHLO Platform",
     },
 ];
 
+export const PHILIPPINES_MAP_VIEW = {
+    center: [121.31, 14.75],
+    zoom: 8.5,
+};
+
 export const deployments = [
     {
-        location: "Infanta & General Nakar, Quezon",
-        focus: "Localized flood and weather monitoring installed during the 2024 DOST-PCIEERD rollout.",
+        id: "mapua-intramuros",
+        location: "Mapúa University, Intramuros",
+        region: "Metro Manila",
+        coordinates: [120.978075, 14.590491],
+        zoom: 14,
+        focus: "Research and development reference station at Mapúa University.",
         href: null,
     },
     {
-        location: "Pantabangan (Nueva Ecija) & Angat (Bulacan)",
-        focus: "Watershed and reservoir weather tracking from the early field rollout.",
+        id: "infanta-quezon",
+        location: "Infanta, Quezon",
+        region: "CALABARZON",
+        coordinates: [121.648889, 14.7463888],
+        zoom: 11.5,
+        focus: "Localized flood and weather monitoring (2024 DOST rollout).",
         href: null,
     },
     {
-        location: "Guiuan, Eastern Samar",
-        focus: "Shoreline wind, humidity, and heavy rainfall tracking with the Guiuan disaster office (DRRMO).",
-        href: "/cases_details/1",
-        linkLabel: "Read Guiuan coastal case study",
-    },
-    {
-        location: "Nueva Ecija",
-        focus: "Provincial rainfall mapping with the Nueva Ecija Provincial Agriculture Office.",
-        href: "/cases_details/2",
-        linkLabel: "Read Nueva Ecija rainfall case study",
-    },
-    {
-        location: "Barangay San Roque, Marikina City",
-        focus: "Real-time river water level and rainfall alerts tied to community SMS warnings.",
-        href: "/cases_details/3",
-        linkLabel: "Read Marikina flood case study",
-    },
-    {
-        location: "Baguio City, Benguet",
-        focus: "Upland weather stations with fog and humidity sensors for local mountain advisories.",
-        href: "/cases_details/4",
-        linkLabel: "Read Baguio upland weather case study",
+        id: "angat-bulacan",
+        location: "Angat, Bulacan",
+        region: "Central Luzon",
+        coordinates: [120.991389, 14.919444],
+        zoom: 11.5,
+        focus: "Watershed and reservoir tracking in Bulacan.",
+        href: null,
     },
 ];
 
