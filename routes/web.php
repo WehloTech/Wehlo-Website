@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CaseStudyController;
 use App\Http\Controllers\Admin\ContactUsController;
 use App\Http\Controllers\Admin\NewsletterController;
+use App\Http\Controllers\Admin\QuotationRequestController as AdminQuotationRequestController;
 
 /*
 |--------------------------------------------------------------------------
@@ -37,11 +38,9 @@ Route::get('/weather-stations', [PageController::class, 'weather_stations'])->na
 Route::get('/dashboards', [PageController::class, 'dashboards'])->name('platform.dashboard');
 Route::get('/sitemap.xml',[PageController::class,'sitemap'])->name('sitemap');
 
-Route::get('/contacts/data', [ContactUsController::class, 'getContacts'])->name('contacts.data');
 Route::get('/banners/data', [BannerController::class, 'getBanners'])->name('banners.data');
 Route::get('/category/data', [CategoryController::class, 'getCategory'])->name('category.data');
 Route::get('/case_study/data', [CaseStudyController::class, 'getCaseStudy'])->name('case_study.data');
-Route::get('/newsletter/data', [NewsletterController::class, 'getNewsletter'])->name('newsletter.data');
 Route::get('/news/data', [NewsController::class, 'getNews'])->name('news.data');
 Route::post('/contact/store', [ContactUsController::class, 'storeContact'])->name('store.contacts');
 Route::post('/newsletter/store', [NewsletterController::class, 'storeNewsletter'])->name('store.newsletter');
@@ -62,7 +61,14 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // Visitor submissions (personal data) are admin-only. Keep these above the
+    // resource routes so "data" isn't matched as a record id.
+    Route::get('/contacts/data', [ContactUsController::class, 'getContacts'])->name('contacts.data');
+    Route::get('/newsletter/data', [NewsletterController::class, 'getNewsletter'])->name('newsletter.data');
+    Route::get('/quotation-requests/data', [AdminQuotationRequestController::class, 'getQuotationRequests'])->name('quotation-requests.data');
+
     Route::resource('/contacts', ContactUsController::class)->except('store');
+    Route::resource('/quotation-requests', AdminQuotationRequestController::class)->only(['index', 'destroy']);
     Route::resource('/newsletter', NewsletterController::class)->except('store');
     Route::resource('/banner', BannerController::class);
     Route::resource('/category', CategoryController::class);

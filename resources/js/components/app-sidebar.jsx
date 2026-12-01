@@ -7,6 +7,7 @@ import {
     BriefcaseBusiness,
     Newspaper,
     Mails,
+    FileText,
 } from "lucide-react";
 import { usePage } from "@inertiajs/react";
 import { NavMain } from "@/components/nav-main";
@@ -48,6 +49,11 @@ export function AppSidebar({ ...props }) {
                 name: "Contact Us",
                 url: "/admin/contacts",
                 icon: Contact,
+            },
+            {
+                name: "Quotation Requests",
+                url: "/admin/quotation-requests",
+                icon: FileText,
             },
             {
                 name: "Newsletter",

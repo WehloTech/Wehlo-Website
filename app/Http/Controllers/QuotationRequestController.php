@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\QuotationRequested;
+use App\Models\QuotationRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -36,16 +37,20 @@ class QuotationRequestController extends Controller
         // Optional fields may be omitted entirely; give the email template a value for each.
         $data += array_fill_keys(['location', 'position', 'phone', 'notes'], null);
 
+        // Log the request first so it shows in the admin even if the email fails.
+        $record = QuotationRequest::create(collect($data)->except('agree')->all());
+
         try {
             Mail::to(config('inquiries.to'))
                 ->cc(config('inquiries.cc'))
                 ->send(new QuotationRequested($data));
+            $record->update(['email_status' => 'sent']);
         } catch (Throwable $e) {
-            Log::error('Quotation request email failed', ['error' => $e->getMessage()]);
-
-            return response()->json([
-                'message' => 'We could not send your request right now. Please try again in a few minutes.',
-            ], 502);
+            $record->update(['email_status' => 'failed']);
+            Log::error('Quotation request email failed', [
+                'quotation_request_id' => $record->id,
+                'error' => $e->getMessage(),
+            ]);
         }
 
         return response()->json(['message' => 'Quotation request sent.']);
