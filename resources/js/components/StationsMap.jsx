@@ -22,6 +22,8 @@ export default function StationsMap({
     onReset,
     overview,
     reduceMotion = false,
+    title = "Active stations across the Philippines",
+    titleId = "aws-deployments",
 }) {
     const containerRef = useRef(null);
     const mapRef = useRef(null);
@@ -173,8 +175,34 @@ export default function StationsMap({
     }
 
     return (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-            <div className="relative h-[420px] w-full bg-slate-100 sm:h-[500px] lg:h-[560px]">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_24px_rgba(15,23,42,0.06)]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
+                <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                        className="size-2 shrink-0 rounded-full bg-[#1d4ed8]"
+                        aria-hidden="true"
+                    />
+                    <h2
+                        id={titleId}
+                        className="m-0 text-[15px] font-bold leading-snug tracking-[-0.015em] text-slate-900 sm:text-[16px]"
+                    >
+                        {title}
+                    </h2>
+                </div>
+
+                {mapReady && (
+                    <button
+                        type="button"
+                        onClick={handleResetView}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-3 py-1.5 text-[13px] font-medium text-slate-700 shadow-sm transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8]"
+                    >
+                        <RotateCcw className="size-3.5 text-slate-500" strokeWidth={1.5} aria-hidden="true" />
+                        Reset view
+                    </button>
+                )}
+            </div>
+
+            <div className="relative h-[380px] w-full bg-slate-100 sm:h-[440px] lg:h-[500px]">
                 <div ref={containerRef} className="size-full" />
 
                 {!mapReady && (
@@ -186,17 +214,6 @@ export default function StationsMap({
                             ? "Unable to load map tiles right now"
                             : "Loading Philippines map"}
                     </div>
-                )}
-
-                {mapReady && (
-                    <button
-                        type="button"
-                        onClick={handleResetView}
-                        className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white/95 px-3 py-1.5 text-[13px] font-medium text-slate-700 shadow-sm transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8]"
-                    >
-                        <RotateCcw className="size-3.5 text-slate-500" strokeWidth={1.5} aria-hidden="true" />
-                        Reset view
-                    </button>
                 )}
             </div>
 

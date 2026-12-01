@@ -535,51 +535,67 @@ export default function WeatherStations() {
             </Head>
             <div className="ws-page bg-white text-slate-900">
                 <section
-                    className="relative isolate -mt-2 flex min-h-[calc(100svh-72px)] scroll-mt-24 flex-col justify-start overflow-hidden bg-white pt-0 pb-10 md:pb-12 lg:mt-4 lg:min-h-[min(calc(100svh-96px),820px)] lg:justify-end lg:pt-9 lg:pb-11 xl:pt-12 xl:pb-14"
+                    className="relative isolate scroll-mt-24 bg-white pb-8 md:pb-10 lg:pb-12"
                     aria-labelledby="aws-title"
                     data-enter
                 >
-                    <div className="ws-hero-backdrop relative h-[clamp(220px,36svh,310px)] w-full flex-none overflow-hidden md:h-[min(48svh,58vw)] lg:absolute lg:inset-0 lg:z-0 lg:h-auto">
-                        {!heroImageFailed && (
-                            <img
-                                src={stationImages.hero.src}
-                                alt={stationImages.hero.alt}
-                                width={stationImages.hero.width}
-                                height={stationImages.hero.height}
-                                loading={stationImages.hero.loading}
-                                fetchPriority={stationImages.hero.fetchPriority}
-                                decoding={stationImages.hero.decoding}
-                                onError={() => setHeroImageFailed(true)}
-                                className="ws-hero-bg-img relative block size-full max-w-none origin-center object-cover [object-position:50%_22%] will-change-transform lg:absolute lg:top-0 lg:right-0 lg:[object-position:left_20%] lg:[transform-origin:65%_30%] xl:w-[min(100%,1200px)]"
-                            />
-                        )}
+                    <div className="relative">
                         <div
-                            className="ws-hero-scrim pointer-events-none hidden lg:absolute lg:inset-0 lg:z-[1] lg:block"
+                            className="pointer-events-none absolute inset-x-0 top-0 bottom-[270px] z-0 mx-auto w-[calc(100%-16px)] overflow-hidden rounded-b-[20px] bg-[#0c2244] sm:bottom-[290px] md:w-[calc(100%-24px)] md:rounded-b-[28px] lg:bottom-[320px]"
                             aria-hidden="true"
-                        />
-                    </div>
-                    <div className={clsx(WRAP, "relative z-[3] mt-6 md:mt-7 lg:mt-0")}>
-                        <div className="grid w-full grid-cols-1 items-start justify-items-start gap-[18px] md:max-w-[620px] lg:w-auto lg:max-w-[400px] lg:gap-7 xl:max-w-[520px]">
-                            <h1
-                                id="aws-title"
-                                className="m-0 text-balance text-[clamp(30px,8vw,36px)] font-bold leading-[1.08] tracking-[-0.03em] text-slate-900 md:text-[clamp(32px,4.6vw,42px)] lg:text-[clamp(34px,3.5vw,44px)] lg:text-white lg:[text-shadow:0_1px_18px_rgba(12,34,68,0.22)] xl:text-[clamp(36px,3.6vw,52px)]"
-                            >
-                                Automated weather stations (AWS){" "}
-                                <span className="mt-2 block text-[clamp(18px,4.8vw,21px)] font-semibold leading-[1.3] tracking-[-0.015em] text-[#1d4ed8] md:mt-2.5 md:text-[clamp(19px,1.65vw,24px)] lg:text-[#dbeafe]">
-                                    for Philippine communities
-                                </span>
-                            </h1>
-                            <div className="ws-hero-intro grid w-full justify-items-start gap-5 md:gap-6 lg:w-auto lg:gap-7">
-                                <a
-                                    href="#aws-quote"
-                                    className={clsx(
-                                        BTN_BASE,
-                                        FOCUS_BLUE,
-                                        "min-h-[48px] w-full border-[#1d4ed8] bg-[#1d4ed8] px-7 py-3 text-[15px] font-semibold text-white hover:bg-[#1e40af] md:w-auto lg:border-white lg:bg-white lg:text-[#1d4ed8] lg:hover:bg-[#eff6ff] lg:hover:text-[#1e40af] lg:focus-visible:outline-white"
-                                    )}
+                        >
+                            {!heroImageFailed && (
+                                <img
+                                    src={stationImages.hero.src}
+                                    alt=""
+                                    width={stationImages.hero.width}
+                                    height={stationImages.hero.height}
+                                    loading={stationImages.hero.loading}
+                                    fetchPriority={stationImages.hero.fetchPriority}
+                                    decoding={stationImages.hero.decoding}
+                                    onError={() => setHeroImageFailed(true)}
+                                    className="ws-hero-bg-img absolute left-0 top-0 block h-full w-full max-w-none origin-center object-cover [object-position:30%_20%] will-change-transform md:w-[130%] md:[object-position:50%_20%] lg:w-[140%]"
+                                />
+                            )}
+                            <div className="absolute inset-0 bg-gradient-to-b from-[#0c2244]/75 via-[#0c2244]/60 to-[#0c2244]/80" />
+                        </div>
+
+                        <div className="relative z-[1] mx-auto max-w-[1440px] px-6 pt-16 sm:px-10 md:pt-24 lg:px-16 lg:pt-28">
+                            <div className="mx-auto flex max-w-[760px] flex-col items-center gap-7 text-center md:gap-8">
+                                <h1
+                                    id="aws-title"
+                                    className="m-0 text-balance text-[clamp(30px,7vw,38px)] font-bold leading-[1.1] tracking-[-0.03em] text-white [text-shadow:0_1px_18px_rgba(12,34,68,0.35)] md:text-[clamp(36px,4.8vw,46px)] lg:text-[clamp(40px,3.8vw,52px)]"
                                 >
-                                    Request a Quotation
-                                </a>
+                                    Automated Weather Stations (AWS){" "}
+                                    <span className="mt-2.5 block text-[clamp(18px,4.2vw,21px)] font-semibold leading-[1.35] tracking-[-0.015em] text-[#dbeafe] md:mt-3 md:text-[clamp(20px,1.9vw,24px)]">
+                                        for Philippine communities
+                                    </span>
+                                </h1>
+                                <div className="ws-hero-intro flex w-full justify-center">
+                                    <a
+                                        href="#aws-quote"
+                                        className={clsx(
+                                            BTN_BASE,
+                                            FOCUS_WHITE,
+                                            "min-h-[48px] w-full max-w-[260px] border-white bg-white px-7 py-3 text-[15px] font-semibold text-[#1d4ed8] hover:bg-[#eff6ff] hover:text-[#1e40af] sm:w-auto sm:max-w-none"
+                                        )}
+                                    >
+                                        Request a Quotation
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div className="mx-auto mt-14 max-w-[1160px] md:mt-16 lg:mt-20">
+                                <StationsMap
+                                    sites={deployments}
+                                    selectedId={selectedDeploymentId}
+                                    onSelect={setSelectedDeploymentId}
+                                    onReset={() => setSelectedDeploymentId(null)}
+                                    overview={PHILIPPINES_MAP_VIEW}
+                                    reduceMotion={Boolean(reduceMotion)}
+                                    title="Active stations across the Philippines"
+                                    titleId="aws-deployments"
+                                />
                             </div>
                         </div>
                     </div>
@@ -973,29 +989,7 @@ export default function WeatherStations() {
                 </section>
 
                 <section
-                    className="scroll-mt-24 bg-white py-12 md:py-20"
-                    aria-labelledby="aws-deployments"
-                >
-                    <ScrollEntrance>
-                        <div className={SECTION_HEAD}>
-                            <h2 id="aws-deployments" className={H2}>
-                                Active stations across the Philippines
-                            </h2>
-                        </div>
-
-                        <StationsMap
-                            sites={deployments}
-                            selectedId={selectedDeploymentId}
-                            onSelect={setSelectedDeploymentId}
-                            onReset={() => setSelectedDeploymentId(null)}
-                            overview={PHILIPPINES_MAP_VIEW}
-                            reduceMotion={Boolean(reduceMotion)}
-                        />
-                    </ScrollEntrance>
-                </section>
-
-                <section
-                    className="scroll-mt-24 bg-slate-50 py-12 md:py-20"
+                    className="scroll-mt-24 border-t border-slate-200/80 bg-slate-50 py-12 md:py-20"
                     id="aws-quote"
                     aria-labelledby="aws-quote-title"
                 >

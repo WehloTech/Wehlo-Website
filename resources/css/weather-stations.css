@@ -1,53 +1,6 @@
-/* Minimal CSS-only primitives for the WeatherStations hero (multi-stop sky gradients,
-   left-edge sky mask-image feathering, and entrance keyframes). All layout, typography,
-   spacing, and component styles live as Tailwind utilities in WeatherStations.jsx. */
-.ws-hero-backdrop {
-    background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 70%, #ffffff 100%);
-}
-
-@media (min-width: 1024px) {
-    .ws-hero-backdrop {
-        background: linear-gradient(
-            to bottom,
-            #9db2d0 0%,
-            #7491ba 20%,
-            #416b9f 42%,
-            #2e5f94 64%,
-            #22568e 84%,
-            #1e538b 100%
-        );
-    }
-}
-
-@media (min-width: 1280px) {
-    .ws-hero-bg-img {
-        -webkit-mask-image: linear-gradient(
-            to right,
-            transparent 0%,
-            rgba(0, 0, 0, 0.25) 9%,
-            rgba(0, 0, 0, 0.72) 18%,
-            #000 28%,
-            #000 100%
-        );
-        mask-image: linear-gradient(
-            to right,
-            transparent 0%,
-            rgba(0, 0, 0, 0.25) 9%,
-            rgba(0, 0, 0, 0.72) 18%,
-            #000 28%,
-            #000 100%
-        );
-    }
-}
-
-.ws-hero-scrim {
-    background: linear-gradient(
-        45deg,
-        rgba(12, 34, 68, 0.44) 0%,
-        rgba(12, 34, 68, 0.22) 38%,
-        rgba(12, 34, 68, 0) 64%
-    );
-}
+/* Minimal CSS-only primitives for the WeatherStations hero entrance keyframes
+   and reduced-motion rules. All layout, typography, spacing, and component styles
+   live as Tailwind utilities in WeatherStations.jsx. */
 
 @keyframes ws-arrive {
     from {
