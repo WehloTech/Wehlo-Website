@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use Inertia\Inertia;
 use App\Models\Banner;
+use App\Support\PublicImageOptimizer;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 
@@ -30,23 +31,19 @@ class BannerController extends Controller
     }
 
 
-    public function store(Request $request)
+    public function store(Request $request, PublicImageOptimizer $imageOptimizer)
     {
         $validated = $request->validate([
             'title' => 'nullable|string',
             'description' => 'nullable|string',
-            'image' => 'required|image|max:2048'
+            'image_alt' => 'required|string|max:255',
+            'image' => 'required|image|max:10240'
         ]);
 
         $validated['title'] = $validated['title'] ?? '.';
         $validated['description'] = $validated['description'] ?? '<p>.</p>';
 
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $imageName = time() . '_' . $image->getClientOriginalName();
-            $image->move(public_path('/images/uploads'), $imageName);
-            $validated['image'] = '/images/uploads/' . $imageName;
-        }
+        $validated['image'] = $imageOptimizer->store($request->file('image'));
 
         Banner::create($validated);
 
@@ -59,34 +56,31 @@ class BannerController extends Controller
         return Inertia::render('Admin/Banner/Edit', compact('banner'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, PublicImageOptimizer $imageOptimizer)
     {
         $validated = $request->validate([
             'title' => 'nullable|string',
             'description' => 'nullable|string',
-            'image' => 'nullable|image|max:2048'
+            'image_alt' => $request->hasFile('image')
+                ? 'required|string|max:255'
+                : 'nullable|string|max:255',
+            'image' => 'nullable|image|max:10240'
         ]);
 
-        // Retrieve the banner
         $banner = Banner::findOrFail($id);
+        $oldImage = $banner->image;
 
         if ($request->hasFile('image')) {
-            // Delete old image if it exists
-            if (!empty($banner->image) && file_exists(public_path($banner->image))) {
-                unlink(public_path($banner->image));
-            }
-
-            // Store new image
-            $image = $request->file('image');
-            $imageName = time() . '_' . $image->getClientOriginalName();
-            $image->move(public_path('/images/uploads'), $imageName);
-            $validated['image'] = '/images/uploads/' . $imageName;
+            $validated['image'] = $imageOptimizer->store($request->file('image'));
         } else {
-            // Remove image from validated data so it won't update the database
             unset($validated['image']);
         }
 
         $banner->update($validated);
+
+        if ($request->hasFile('image') && $oldImage && file_exists(public_path($oldImage))) {
+            unlink(public_path($oldImage));
+        }
 
         return redirect()->route('banner.index')->with('success', 'Banner updated successfully.');
     }

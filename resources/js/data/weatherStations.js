@@ -170,26 +170,68 @@ export const deployments = [
     },
 ];
 
+// Station packages for the quotation builder. Pricing is quotation-only, so no figures are listed here.
+export const stationPackages = [
+    {
+        id: "core",
+        name: "Core Weather Station",
+        summary: "For disaster offices, schools, and farms that need local weather readings.",
+        includes: ["Rainfall", "Air temperature", "Air humidity", "Barometric pressure", "Wind speed and direction", "Soil moisture"],
+    },
+    {
+        id: "hydromet",
+        name: "Hydromet Station",
+        summary: "For riverside barangays and watersheds that need flood warnings as well as weather.",
+        includes: ["Everything in Core", "River water level", "Water flow velocity"],
+    },
+    {
+        id: "highland",
+        name: "Highland Station",
+        summary: "For upland towns and mountain roads where fog and heavy rain affect travel and landslide risk.",
+        includes: ["Everything in Core", "Upland fog sensor"],
+    },
+];
+
+export const procurementPaths = [
+    "LGU / DRRMO purchase (LDRRMF)",
+    "National agency or state university",
+    "Private company or farm",
+    "WEHLO for EVERY JUAN sponsorship",
+    "Not sure yet",
+];
+
 export const awsFaqs = [
     {
-        question: "What makes a weather station automated?",
-        answer: "Sensors connect to an onboard logger that records scheduled readings and transmits over cellular or radio links, keeping logs running through typhoons when manual site visits are unsafe.",
+        question: "How do I get a price for a WEHLO weather station?",
+        answer: "Every station is quoted per project. Choose a station package above, set how many sites you need, and click Request a Quotation. Your email app opens with the details filled in.\n\nOur team replies with a formal quotation based on your site locations, sensors, and support needs.",
     },
     {
-        question: "Why install local stations if regional forecasts already exist?",
-        answer: "Regional forecasts cover broad systems, while hills and valleys shift rainfall sharply between neighboring barangays. Local stations give disaster offices and farmers ground-level readings inside their own boundary.",
+        question: "What is included in a quotation?",
+        answer: "A quotation covers the station hardware and sensors, site assessment, installation, access to the WEHLO Platform for live data and SMS alerts, and after-sales support.\n\nWe list each item separately so procurement and budget offices can review it line by line.",
     },
     {
-        question: "Can one station monitor both weather and river flood levels?",
-        answer: "Yes. Alongside rainfall, temperature, humidity, pressure, wind, and soil moisture, a single mast can add river water level, flow speed, or highland fog sensors to track weather and flood risk together.",
+        question: "Which station package is right for my area?",
+        answer: "Most towns start with the Core Weather Station. Choose the Hydromet Station if a river or creek floods nearby, or the Highland Station for upland sites with fog and landslide risk.\n\nIf you are unsure, choose \"Not sure yet\" in the request and our engineers will recommend a setup after reviewing your site.",
     },
     {
-        question: "What standards govern AWS placement and reading accuracy?",
-        answer: "The World Meteorological Organization's WMO-No. 8 guide sets rules for mounting heights, site clearance, radiation shielding, calibration, and automated data validation so local readings match national networks.",
+        question: "Can local governments buy a station with their disaster fund?",
+        answer: "Yes. LGUs can use their Local Disaster Risk Reduction and Management Fund (LDRRMF) for early warning and weather monitoring equipment under Republic Act No. 10121 and NDRRMC-DBM-DILG Joint Memorandum Circular No. 2013-1.\n\nPurchases follow Republic Act No. 12009 (New Government Procurement Act). We can provide the documents your Bids and Awards Committee needs.",
     },
     {
-        question: "How can Philippine local governments fund and procure an AWS?",
-        answer: "LGUs can allocate Local Disaster Risk Reduction and Management Funds (LDRRMF) under RA 10121 and JMC 2013-1, procuring hardware and monitoring services under RA 12009 and its IRR.",
+        question: "What does my site need before installation?",
+        answer: "A secure, open area away from tall buildings and trees, following WMO siting guidelines, plus mobile signal coverage. Stations run on solar power, so no grid connection is required.\n\nOur team checks each proposed site before installation and advises on the best location.",
+    },
+    {
+        question: "Who installs and maintains the station?",
+        answer: "WEHLO engineers handle delivery, installation, and setup on the WEHLO Platform. After handover, we provide maintenance and calibration support so readings stay reliable.\n\nThe maintenance plan for your project is included in your quotation.",
+    },
+    {
+        question: "How will my team see the data and receive alerts?",
+        answer: "Each station sends readings to the WEHLO Platform, which you can open on desktop or mobile. Your team gets live maps, downloadable reports, and automatic SMS alerts when readings cross the limits you set.\n\nWe set up alert recipients and thresholds with your team during handover.",
+    },
+    {
+        question: "Can a company or group sponsor a station for a community?",
+        answer: "Yes. Through WEHLO for EVERY JUAN, companies, civic groups, alumni, and individuals can sponsor a station for a partner town. The host LGU looks after the site and gets access to the station's data.\n\nChoose \"WEHLO for EVERY JUAN sponsorship\" in your quotation request.",
     },
 ];
 

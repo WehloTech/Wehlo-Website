@@ -60,14 +60,33 @@ class PageController extends Controller
             'UTF-8'
         );
         $description = trim(preg_replace('/\s+/u', ' ', $description));
+        $metaDescription = Str::limit(
+            $description ?: "Explore {$cases->title}, a WEHLO case study on localized weather, environmental, and hydromet monitoring for community preparedness.",
+            152,
+            '...'
+        );
+        $image = asset(
+            $cases->image_webp
+                ?: $cases->image
+                ?: 'images/metas/thumbnail.webp'
+        );
 
         return Inertia::render('CasesDetails', [
             'cases' => $cases,
             'meta' => $this->pageMeta([
                 'title' => implode(' | ', array_filter([$cases->title, $cases->location, 'WEHLO'])),
-                'description' => Str::limit($description ?: "Explore {$cases->title}, a WEHLO case study on localized weather, environmental, and hydromet monitoring for community preparedness.", 152, '...'),
+                'description' => $metaDescription,
                 'og_type' => 'article',
-                'og_image' => asset($cases->image ?: 'images/metas/thumbnail.webp'),
+                'og_image' => $image,
+                'og_image_alt' => $cases->image_alt ?: $cases->title,
+            ], [
+                '@type' => 'Article',
+                'headline' => $cases->title,
+                'description' => $metaDescription,
+                'image' => $image,
+                'datePublished' => optional($cases->created_at)->toAtomString(),
+                'dateModified' => optional($cases->updated_at)->toAtomString(),
+                'articleSection' => 'Case Studies',
             ]),
         ]);
     }
@@ -95,15 +114,35 @@ class PageController extends Controller
             'UTF-8'
         );
         $description = trim(preg_replace('/\s+/u', ' ', $description));
+        $metaDescription = Str::limit(
+            $description ?: "Read {$news->title} for news and insights from WEHLO on localized weather, environmental monitoring, and community preparedness.",
+            152,
+            '...'
+        );
+        $canonical = route('blogs_details', ['slug' => $news->slug ?: $news->id]);
+        $image = asset(
+            $news->image_webp
+                ?: $news->image
+                ?: 'images/metas/thumbnail.webp'
+        );
 
         return Inertia::render('BlogsDetails', [
             'news' => $news,
             'meta' => $this->pageMeta([
                 'title' => "{$news->title} | WEHLO",
-                'description' => Str::limit($description ?: "Read {$news->title} for news and insights from WEHLO on localized weather, environmental monitoring, and community preparedness.", 152, '...'),
-                'canonical' => route('blogs_details', ['slug' => $news->slug ?: $news->id]),
+                'description' => $metaDescription,
+                'canonical' => $canonical,
                 'og_type' => 'article',
-                'og_image' => asset($news->image ?: 'images/metas/thumbnail.webp'),
+                'og_image' => $image,
+                'og_image_alt' => $news->image_alt ?: $news->title,
+            ], [
+                '@type' => 'BlogPosting',
+                'headline' => $news->title,
+                'description' => $metaDescription,
+                'image' => $image,
+                'datePublished' => optional($news->created_at)->toAtomString(),
+                'dateModified' => optional($news->updated_at)->toAtomString(),
+                'articleSection' => $news->categories->pluck('name')->all(),
             ]),
         ]);
     }
@@ -215,6 +254,10 @@ With a focus on safety, awareness, and sustainability, we aim to support disaste
                     [
                         'subtitle' => 'Data Analysis & Reporting',
                         'content' => 'Transform raw environmental data into visual insights and downloadable reports for smarter, data-driven decision-making.'
+                    ],
+                    [
+                        'subtitle' => 'Sister Company: USHER Technologies Inc.',
+                        'content' => 'WEHLO is the sister company of USHER Technologies Inc. (usher.ph), which provides 24/7 structural health monitoring and earthquake recording instruments. Together they offer the Unified Resilience Platform.'
                     ],
                     [
                         'subtitle' => 'Partners & Collaborators',
@@ -385,15 +428,15 @@ With a focus on safety, awareness, and sustainability, we aim to support disaste
                     ],
                     [
                         'subtitle' => 'Office Address',
-                        'content' => 'Office Address: 123 Climate Tech Park, Greenbelt City, Philippines'
+                        'content' => 'Office Address: Unit A, 6th Floor Salamin Building, 197 Salcedo St., Legaspi Village, Makati City, Philippines'
                     ],
                     [
                         'subtitle' => 'Social Media Presence',
                         'content' => 'Follow Us on Social Media.'
                     ],
                     [
-                        'subtitle' => 'Message Form',
-                        'content' => 'Send Us a Message: Share your inquiries or feedback using the form below. Our team will respond within 1-2 business days.'
+                        'subtitle' => 'Email Us',
+                        'content' => 'Send Us an Email: Email your inquiries, partnership ideas, feedback, or quotation requests to inquiries@wehlo.net. Our team will respond within 1-2 business days.'
                     ],
                     [
                         'subtitle' => 'Contact Page Purpose',
@@ -579,15 +622,73 @@ With a focus on safety, awareness, and sustainability, we aim to support disaste
     $xml .= '</urlset>';
     return response($xml, 200)->header('Content-Type', 'application/xml');
 }
-private function pageMeta(array $overrides = []): array
+private function pageMeta(array $overrides = [], ?array $article = null): array
 {
-    return array_replace([
+    $meta = array_replace([
         'title' => 'WEHLO | Weather & Hydromet Monitoring Philippines',
         'description' => 'WEHLO provides localized weather, environmental, and hydromet monitoring in the Philippines to support preparedness and climate resilience.',
         'canonical' => url()->current(),
         'og_type' => 'website',
         'og_image' => asset('images/metas/thumbnail.webp'),
+        'og_image_alt' => 'WEHLO localized weather and hydromet monitoring',
         'robots' => 'index, follow',
     ], $overrides);
+
+    $siteUrl = url('/');
+    $organizationId = $siteUrl . '#organization';
+    $websiteId = $siteUrl . '#website';
+    $pageId = $meta['canonical'] . '#webpage';
+    $graph = [
+        [
+            '@type' => 'Organization',
+            '@id' => $organizationId,
+            'name' => 'WEHLO',
+            'url' => $siteUrl,
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => asset('images/metas/android-chrome-512x512.png'),
+            ],
+        ],
+        [
+            '@type' => 'WebSite',
+            '@id' => $websiteId,
+            'url' => $siteUrl,
+            'name' => 'WEHLO',
+            'publisher' => ['@id' => $organizationId],
+            'inLanguage' => 'en-PH',
+        ],
+        [
+            '@type' => 'WebPage',
+            '@id' => $pageId,
+            'url' => $meta['canonical'],
+            'name' => $meta['title'],
+            'description' => $meta['description'],
+            'isPartOf' => ['@id' => $websiteId],
+            'about' => ['@id' => $organizationId],
+            'inLanguage' => 'en-PH',
+        ],
+    ];
+
+    if ($article !== null) {
+        $graph[] = array_filter([
+            '@type' => $article['@type'],
+            '@id' => $meta['canonical'] . '#article',
+            'headline' => $article['headline'] ?? null,
+            'description' => $article['description'] ?? null,
+            'image' => $article['image'] ?? null,
+            'datePublished' => $article['datePublished'] ?? null,
+            'dateModified' => $article['dateModified'] ?? null,
+            'articleSection' => $article['articleSection'] ?? null,
+            'mainEntityOfPage' => ['@id' => $pageId],
+            'publisher' => ['@id' => $organizationId],
+        ], static fn ($value) => $value !== null && $value !== []);
+    }
+
+    $meta['structured_data'] = [
+        '@context' => 'https://schema.org',
+        '@graph' => $graph,
+    ];
+
+    return $meta;
 }
 }

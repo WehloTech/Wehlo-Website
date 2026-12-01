@@ -41,10 +41,11 @@ class HandleInertiaRequests extends Middleware
             ],
             'meta' => [
                 'title' => 'WEHLO | Weather & Hydromet Monitoring Philippines',
-                'description' => 'WEHLO provides localized weather, environmental, and hydromet monitoring in the Philippines support preparedness and climate resilience.',
+                'description' => 'WEHLO provides localized weather, environmental, and hydromet monitoring in the Philippines to support preparedness and climate resilience.',
                 'canonical' => $request->url(),
                 'og_type' => 'website',
                 'og_image' => asset('images/metas/thumbnail.webp'),
+                'og_image_alt' => 'WEHLO localized weather and hydromet monitoring',
                 'robots' => 'index, follow',
             ]
         ];

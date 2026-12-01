@@ -25,8 +25,8 @@ export default function CasesDetails({ cases }) {
                     <div className=" rounded-xl">
                         <img
                             className="object-contain w-full  h-[30rem] rounded-2xl"
-                            src={cases.image}
-                            alt=""
+                            src={cases.image_webp || cases.image}
+                            alt={cases.image_alt || cases.title || ""}
                         />
                     </div>
 
@@ -117,6 +117,8 @@ export default function CasesDetails({ cases }) {
                                             className="w-full rounded-xl"
                                             src={src}
                                             alt=""
+                                            loading="lazy"
+                                            decoding="async"
                                         />
                                     </div>
                                 </div>

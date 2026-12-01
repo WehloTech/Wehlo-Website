@@ -23,6 +23,7 @@ const NewsForm = ({
         date_implemented: news.date_implemented || "",
         description: news.description || "",
         image: null,
+        image_alt: news.image_alt || "",
         categories: Array.isArray(news.selected_categories)
             ? news.selected_categories.map(Number)
             : [],
@@ -127,8 +128,8 @@ const NewsForm = ({
                 />
                 {isEdit && news.image && (
                     <img
-                        src={news.image}
-                        alt="Banner"
+                        src={news.image_webp || news.image}
+                        alt={news.image_alt || news.title || "News image"}
                         className="w-32 mt-2 rounded"
                     />
                 )}
@@ -139,6 +140,25 @@ const NewsForm = ({
                 )}
                 {errors.image && (
                     <span className="text-sm text-red-500">{errors.image}</span>
+                )}
+            </div>
+
+            <div>
+                <label>Image alt text</label>
+                <Input
+                    value={data.image_alt}
+                    onChange={(e) => setData("image_alt", e.target.value)}
+                    maxLength={255}
+                    required={Boolean(data.image)}
+                    className="mb-1"
+                />
+                <p className="mb-3 text-sm text-gray-500">
+                    Describe the image for visitors using screen readers.
+                </p>
+                {errors.image_alt && (
+                    <span className="text-sm text-red-500">
+                        {errors.image_alt}
+                    </span>
                 )}
             </div>
 

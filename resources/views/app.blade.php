@@ -49,11 +49,18 @@
         <meta inertia="og:url" property="og:url" content="{{ $meta['canonical'] }}">
         <meta inertia="og:type" property="og:type" content="{{ $meta['og_type'] }}">
         <meta inertia="og:image" property="og:image" content="{{ $meta['og_image'] }}">
+        <meta inertia="og:image:alt" property="og:image:alt" content="{{ $meta['og_image_alt'] }}">
 
         <meta inertia="twitter:card" name="twitter:card" content="summary_large_image">
         <meta inertia="twitter:title" name="twitter:title" content="{{ $meta['title'] }}">
         <meta inertia="twitter:description" name="twitter:description" content="{{ $meta['description'] }}">
         <meta inertia="twitter:image" name="twitter:image" content="{{ $meta['og_image'] }}">
+        <meta inertia="twitter:image:alt" name="twitter:image:alt" content="{{ $meta['og_image_alt'] }}">
+        @if (!empty($meta['structured_data']))
+            <script type="application/ld+json" inertia="structured-data">
+                {!! json_encode($meta['structured_data'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}
+            </script>
+        @endif
     @endif
 
     <meta property="og:site_name" content="WEHLO">

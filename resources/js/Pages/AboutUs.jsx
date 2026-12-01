@@ -1,7 +1,7 @@
 import { Link, usePage } from "@inertiajs/react"; // Import usePage
 import SeoHead from "@/components/SeoHead";
 import MainLayout from "@/Layouts/MainLayout";
-import { Dot } from "lucide-react";
+import { Dot, ExternalLink } from "lucide-react";
 import { motion } from "motion/react";
 import FeatureCard from "../components/FeatureCard";
 import StatCard from "../components/StatCard";
@@ -79,16 +79,16 @@ const partnerHeadingVariants = {
 };
 
 const partnerLogos = [
-    "mapua-logo.png",
-    "dost-logo.png",
+    "mapua-logo.webp",
+    "dost-logo.webp",
     "pagasa-logo.svg",
     "pcieerd-logo.png",
-    "tapi-logo.png",
-    "mapua-logo.png",
-    "dost-logo.png",
+    "tapi-logo.webp",
+    "mapua-logo.webp",
+    "dost-logo.webp",
     "pagasa-logo.svg",
     "pcieerd-logo.png",
-    "tapi-logo.png",
+    "tapi-logo.webp",
 ];
 
 const features = [
@@ -322,8 +322,10 @@ export default function AboutUs() {
                             {/* Founder 1 */}
                             <div className="w-full items-center justify-center flex flex-col md:w-1/2 mb-[4rem] md:space-y-12">
                                 <img
-                                    src="/images/About Us/founders/founder_1.png"
+                                    src="/images/About Us/founders/founder_1.webp"
                                     alt="Founder 1"
+                                    loading="lazy"
+                                    decoding="async"
                                 />
                                 <div className="flex flex-col items-center justify-center w-full space-y-2 md:flex-wrap">
                                     <div className="text-2xl font-bold text-center border-b-2 border-gray-300">
@@ -358,9 +360,11 @@ export default function AboutUs() {
                                         className="flex flex-col items-center space-y-6 text-center md:-space-y-[4rem]"
                                     >
                                         <img
-                                            src={`/images/About Us/founders/founder_${founder.id}.png`}
+                                            src={`/images/About Us/founders/founder_${founder.id}.webp`}
                                             className="w-full max-w-xs md:h-[600px] h-[300px] object-contain"
                                             alt={`Founder ${founder.id}`}
+                                            loading="lazy"
+                                            decoding="async"
                                         />
                                         <div className="w-full space-y-3">
                                             <div className="w-full text-2xl font-bold border-b-2">
@@ -477,6 +481,48 @@ export default function AboutUs() {
                     ))}
                 </div>
 
+                {/* Sister Company Section */}
+                <section
+                    className="container max-w-screen-xl px-4 mx-auto"
+                    aria-labelledby="sister-company"
+                >
+                    <div className="grid items-center gap-8 p-6 border border-blue-100 md:p-10 md:grid-cols-[1.4fr_1fr] rounded-2xl bg-blue-50/60">
+                        <div className="space-y-4">
+                            <span className="inline-flex items-center px-4 py-2 text-sm bg-white border border-black rounded-full">
+                                {highlightText("Sister Company", searchQuery)}
+                            </span>
+                            <h2
+                                id="sister-company"
+                                className="text-2xl font-bold text-blue-700 md:text-3xl"
+                            >
+                                {highlightText(
+                                    "WEHLO is the sister company of USHER Technologies Inc.",
+                                    searchQuery
+                                )}
+                            </h2>
+                            <p className="text-sm leading-relaxed text-gray-700 md:text-base">
+                                {highlightText(
+                                    "USHER Technologies Inc. provides 24/7 structural health monitoring and earthquake recording instruments for buildings and infrastructure in the Philippines. Together, WEHLO and USHER offer the Unified Resilience Platform, which brings structural, weather, and hydromet monitoring into one view for safer communities.",
+                                    searchQuery
+                                )}
+                            </p>
+                        </div>
+                        <div className="flex flex-col gap-3 md:items-end">
+                            <a
+                                href="https://usher.ph"
+                                target="_blank"
+                                rel="noopener"
+                                className="inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold text-white transition-colors bg-blue-700 rounded-full min-h-11 hover:bg-blue-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                            >
+                                Visit USHER Technologies
+                                <ExternalLink className="size-4" aria-hidden="true" />
+                                <span className="sr-only">(opens in a new tab)</span>
+                            </a>
+                            <span className="text-sm text-gray-600">usher.ph</span>
+                        </div>
+                    </div>
+                </section>
+
                 {/* Partners & Collaborators Section */}
                 <motion.section
                     className="space-y-8 bg-white"
@@ -512,6 +558,8 @@ export default function AboutUs() {
                                             searchQuery
                                         )} // Alt text can also be highlighted
                                         className="object-contain size-24"
+                                        loading="lazy"
+                                        decoding="async"
                                     />
                                 )
                             )}

@@ -15,6 +15,7 @@ const BannerForm = ({
         title: banner.title,
         description: banner.description,
         image: null,
+        image_alt: banner.image_alt || "",
         ...(isEdit ? { _method: "PUT" } : {}),
     });
 
@@ -66,8 +67,8 @@ const BannerForm = ({
                 />
                 {isEdit && banner.image && (
                     <img
-                        src={banner.image}
-                        alt="Banner"
+                        src={banner.image_webp || banner.image}
+                        alt={banner.image_alt || banner.title || "Banner"}
                         className="w-32 mt-2 rounded"
                     />
                 )}
@@ -78,6 +79,25 @@ const BannerForm = ({
                 )}
                 {errors.image && (
                     <span className="text-sm text-red-500">{errors.image}</span>
+                )}
+            </div>
+
+            <div>
+                <label>Image alt text</label>
+                <Input
+                    value={data.image_alt}
+                    onChange={(e) => setData("image_alt", e.target.value)}
+                    maxLength={255}
+                    required={!isEdit || Boolean(data.image)}
+                    className="mb-1"
+                />
+                <p className="mb-3 text-sm text-gray-500">
+                    Describe the image for visitors using screen readers.
+                </p>
+                {errors.image_alt && (
+                    <span className="text-sm text-red-500">
+                        {errors.image_alt}
+                    </span>
                 )}
             </div>
 

@@ -97,7 +97,7 @@ export default function Header() {
                     <Link href="/">
                         <img
                             className="block object-contain md:hidden size-14 lg:size-18"
-                            src="/images/Homepage/logo header.png"
+                            src="/images/Homepage/logo header.webp"
                             alt="Logo"
                         />
                     </Link>
@@ -164,7 +164,7 @@ export default function Header() {
                     <Link href="/">
                         <img
                             className="object-contain mx-6 size-14 lg:size-20"
-                            src="/images/Homepage/logo header.png"
+                            src="/images/Homepage/logo header.webp"
                             alt="Logo"
                         />
                     </Link>

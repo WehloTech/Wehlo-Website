@@ -5,6 +5,7 @@ import {
     Activity,
     ArrowRight,
     Building2,
+    Check,
     ChevronDown,
     CloudRain,
     Compass,
@@ -12,6 +13,9 @@ import {
     ExternalLink,
     Gauge,
     GraduationCap,
+    Mail,
+    Minus,
+    Plus,
     Sprout,
     Thermometer,
     Waves,
@@ -30,10 +34,13 @@ import {
     deployments,
     howItWorksSteps,
     monitoredParameters,
+    procurementPaths,
     references,
     sectorUseCases,
     standardCredentials,
+    stationPackages,
 } from "@/data/weatherStations";
+import { INQUIRY_CC, INQUIRY_EMAIL, buildMailto } from "@/data/contact";
 
 const WRAP = "mx-auto w-[min(1248px,calc(100%-48px))]";
 const H2 =
@@ -105,7 +112,7 @@ function StationImage({ image, className = "", imgClassName = "object-cover" }) 
                 width={image.width}
                 height={image.height}
                 loading={image.loading || "lazy"}
-                fetchPriority={image.fetchPriority || "auto"}
+                fetchpriority={image.fetchPriority || "auto"}
                 decoding={image.decoding || "async"}
                 onError={() => setFailed(true)}
                 className={clsx("block size-full", imgClassName)}
@@ -147,6 +154,218 @@ function ScrollEntrance({ children, className = WRAP }) {
         >
             {children}
         </motion.div>
+    );
+}
+
+const MAX_QTY = 99;
+
+function QuoteBuilder() {
+    const [quantities, setQuantities] = useState({ core: 1 });
+    const [procurement, setProcurement] = useState(procurementPaths[0]);
+    const [location, setLocation] = useState("");
+
+    const selected = stationPackages.filter((pkg) => (quantities[pkg.id] || 0) > 0);
+    const totalUnits = selected.reduce((sum, pkg) => sum + quantities[pkg.id], 0);
+
+    const setQty = (id, qty) =>
+        setQuantities((current) => ({ ...current, [id]: Math.max(0, Math.min(MAX_QTY, qty)) }));
+
+    const mailto = buildMailto({
+        subject: `Request for Quotation: WEHLO Automated Weather Stations (${totalUnits} unit${totalUnits === 1 ? "" : "s"})`,
+        body: [
+            "Hello WEHLO team,",
+            "",
+            "I would like to request a quotation for automated weather stations.",
+            "",
+            "Requested stations:",
+            ...selected.map((pkg) => `- ${pkg.name} x ${quantities[pkg.id]}`),
+            "",
+            `Procurement / funding: ${procurement}`,
+            `Project location: ${location.trim() || ""}`,
+            "",
+            "Name:",
+            "Position:",
+            "Organization:",
+            "Contact number:",
+            "",
+            "Additional details (site notes, timeline, budget year):",
+            "",
+        ].join("\n"),
+    });
+
+    return (
+        <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <fieldset className="m-0 grid min-w-0 gap-4 border-0 p-0">
+                <legend className="mb-1 p-0 text-[14px] font-bold uppercase tracking-[0.04em] text-slate-900">
+                    1. Choose stations and quantity
+                </legend>
+                {stationPackages.map((pkg) => {
+                    const qty = quantities[pkg.id] || 0;
+                    return (
+                        <div
+                            key={pkg.id}
+                            className={clsx(
+                                "flex flex-col items-stretch justify-between gap-6 rounded-2xl border bg-white p-5 transition-[border-color,box-shadow] duration-150 md:flex-row md:items-center md:p-6",
+                                qty > 0
+                                    ? "border-[#1d4ed8] shadow-[0_0_0_1px_#1d4ed8]"
+                                    : "border-slate-200"
+                            )}
+                        >
+                            <div className="grid min-w-0 gap-2">
+                                <h3 className="m-0 text-[18px] font-bold leading-[1.4] text-slate-900">
+                                    {pkg.name}
+                                </h3>
+                                <p className="m-0 text-pretty text-[15px] leading-[1.6] text-slate-700">
+                                    {pkg.summary}
+                                </p>
+                                <ul className="m-0 mt-1 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-[13px] text-slate-600">
+                                    {pkg.includes.map((item) => (
+                                        <li
+                                            key={item}
+                                            className="inline-flex items-center gap-1.5"
+                                        >
+                                            <Check
+                                                className="size-3.5 shrink-0 text-[#479295]"
+                                                aria-hidden="true"
+                                            />
+                                            {item}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div
+                                className="inline-flex flex-none items-center self-start rounded-full border border-slate-300 bg-white md:self-center"
+                                role="group"
+                                aria-label={`${pkg.name} quantity`}
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => setQty(pkg.id, qty - 1)}
+                                    disabled={qty === 0}
+                                    aria-label={`Remove one ${pkg.name}`}
+                                    className={clsx(
+                                        "inline-flex size-11 items-center justify-center rounded-full text-[#1d4ed8] disabled:cursor-not-allowed disabled:text-slate-300",
+                                        FOCUS_BLUE
+                                    )}
+                                >
+                                    <Minus className="size-4" aria-hidden="true" />
+                                </button>
+                                <output
+                                    aria-live="polite"
+                                    className="min-w-[2ch] text-center font-bold tabular-nums text-slate-900"
+                                >
+                                    {qty}
+                                </output>
+                                <button
+                                    type="button"
+                                    onClick={() => setQty(pkg.id, qty + 1)}
+                                    disabled={qty === MAX_QTY}
+                                    aria-label={`Add one ${pkg.name}`}
+                                    className={clsx(
+                                        "inline-flex size-11 items-center justify-center rounded-full text-[#1d4ed8] disabled:cursor-not-allowed disabled:text-slate-300",
+                                        FOCUS_BLUE
+                                    )}
+                                >
+                                    <Plus className="size-4" aria-hidden="true" />
+                                </button>
+                            </div>
+                        </div>
+                    );
+                })}
+            </fieldset>
+
+            <aside
+                className="grid gap-5 rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_24px_rgba(15,23,42,0.06)] md:p-7 lg:sticky lg:top-28"
+                aria-labelledby="aws-quote-summary"
+            >
+                <h3
+                    id="aws-quote-summary"
+                    className="m-0 mb-1 text-[14px] font-bold uppercase tracking-[0.04em] text-slate-900"
+                >
+                    2. Your quotation request
+                </h3>
+                {selected.length > 0 ? (
+                    <ul className="m-0 grid list-none gap-2 border-b border-slate-200 p-0 pb-4">
+                        {selected.map((pkg) => (
+                            <li
+                                key={pkg.id}
+                                className="flex justify-between gap-3 text-[15px] text-slate-800"
+                            >
+                                <span>{pkg.name}</span>
+                                <span className="font-bold tabular-nums">
+                                    &times; {quantities[pkg.id]}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="m-0 text-[14px] leading-[1.6] text-slate-600">
+                        Add at least one station to request a quotation.
+                    </p>
+                )}
+                <label className="grid gap-1.5 text-[14px] font-semibold text-slate-900">
+                    <span>Procurement or funding</span>
+                    <select
+                        value={procurement}
+                        onChange={(e) => setProcurement(e.target.value)}
+                        className={clsx(
+                            "min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-[15px] font-normal text-slate-900",
+                            FOCUS_BLUE
+                        )}
+                    >
+                        {procurementPaths.map((path) => (
+                            <option key={path}>{path}</option>
+                        ))}
+                    </select>
+                </label>
+                <label className="grid gap-1.5 text-[14px] font-semibold text-slate-900">
+                    <span>
+                        Project location{" "}
+                        <small className="font-normal text-slate-500">(optional)</small>
+                    </span>
+                    <input
+                        type="text"
+                        value={location}
+                        onChange={(e) => setLocation(e.target.value)}
+                        placeholder="e.g. Guiuan, Eastern Samar"
+                        maxLength={120}
+                        className={clsx(
+                            "min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-[15px] font-normal text-slate-900",
+                            FOCUS_BLUE
+                        )}
+                    />
+                </label>
+                {totalUnits > 0 ? (
+                    <a
+                        href={mailto}
+                        className={clsx(
+                            BTN_BASE,
+                            FOCUS_BLUE,
+                            "min-h-[44px] w-full gap-2 border-[#1d4ed8] bg-[#1d4ed8] px-6 py-2.5 text-[15px] font-bold text-white hover:bg-[#1e40af]"
+                        )}
+                    >
+                        <Mail className="size-[18px]" aria-hidden="true" />
+                        Request a Quotation
+                    </a>
+                ) : (
+                    <span
+                        className="inline-flex min-h-[44px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border border-slate-300 bg-slate-300 px-6 py-2.5 text-[15px] font-bold text-white"
+                        aria-disabled="true"
+                    >
+                        <Mail className="size-[18px]" aria-hidden="true" />
+                        Request a Quotation
+                    </span>
+                )}
+                <p className="m-0 text-[13px] leading-[1.6] text-slate-500 [overflow-wrap:anywhere]">
+                    Opens your email app with a pre-filled request to{" "}
+                    <a href={buildMailto()} className={LINK}>
+                        {INQUIRY_EMAIL}
+                    </a>{" "}
+                    (cc {INQUIRY_CC.join(", ")}). No payment is taken online. Our team replies with a
+                    formal quotation.
+                </p>
+            </aside>
+        </div>
     );
 }
 
@@ -351,16 +570,16 @@ export default function WeatherStations() {
                                 </span>
                             </h1>
                             <div className="ws-hero-intro grid w-full justify-items-start gap-5 md:gap-6 lg:w-auto lg:gap-7">
-                                <Link
-                                    href="/contact_us"
+                                <a
+                                    href="#aws-quote"
                                     className={clsx(
                                         BTN_BASE,
                                         FOCUS_BLUE,
                                         "min-h-[48px] w-full border-[#1d4ed8] bg-[#1d4ed8] px-7 py-3 text-[15px] font-semibold text-white hover:bg-[#1e40af] md:w-auto lg:border-white lg:bg-white lg:text-[#1d4ed8] lg:hover:bg-[#eff6ff] lg:hover:text-[#1e40af] lg:focus-visible:outline-white"
                                     )}
                                 >
-                                    Request a Demo
-                                </Link>
+                                    Request a Quotation
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -762,7 +981,6 @@ export default function WeatherStations() {
                             <h2 id="aws-deployments" className={H2}>
                                 Active stations across the Philippines
                             </h2>
-
                         </div>
 
                         <StationsMap
@@ -777,7 +995,27 @@ export default function WeatherStations() {
                 </section>
 
                 <section
-                    className="scroll-mt-24 bg-slate-50 py-10 md:py-16"
+                    className="scroll-mt-24 bg-slate-50 py-12 md:py-20"
+                    id="aws-quote"
+                    aria-labelledby="aws-quote-title"
+                >
+                    <ScrollEntrance>
+                        <div className={SECTION_HEAD}>
+                            <h2 id="aws-quote-title" className={H2}>
+                                Request a quotation
+                            </h2>
+                            <p className={BODY_P}>
+                                Pick the stations your area needs and how many. We'll prepare a
+                                formal quotation covering hardware, installation, platform access,
+                                and support.
+                            </p>
+                        </div>
+                        <QuoteBuilder />
+                    </ScrollEntrance>
+                </section>
+
+                <section
+                    className="scroll-mt-24 bg-white py-10 md:py-16"
                     aria-labelledby="aws-faq"
                 >
                     <ScrollEntrance
@@ -788,10 +1026,11 @@ export default function WeatherStations() {
                     >
                         <div>
                             <h2 id="aws-faq" className={H2}>
-                                Automated weather station FAQs
+                                Buying a WEHLO weather station: FAQs
                             </h2>
                             <p className={clsx(BODY_P, "mt-4")}>
-                                For local governments, disaster offices, and agriculture teams.
+                                Pricing, procurement, installation, and support for local
+                                governments, agencies, companies, and sponsors.
                             </p>
                         </div>
                         <div className="border-t border-slate-300">
@@ -865,19 +1104,20 @@ export default function WeatherStations() {
                         </h2>
                         <div className="mt-6 flex flex-col items-stretch justify-between gap-6 md:flex-row md:items-center md:gap-12">
                             <p className="m-0 max-w-[760px] text-pretty text-[16px] leading-[1.75] text-[#dbeafe]">
-                                Talk to our Makati City team for site specifications and deployment
-                                planning.
+                                Talk to our Makati City team for site specifications, local
+                                government procurement guides, or WEHLO for EVERY JUAN sponsorship
+                                details.
                             </p>
-                            <Link
-                                href="/contact_us"
+                            <a
+                                href="#aws-quote"
                                 className={clsx(
                                     BTN_BASE,
                                     FOCUS_WHITE,
                                     "min-h-[44px] w-full flex-none border-white bg-white px-6 py-2.5 text-[14px] font-bold text-[#1d4ed8] hover:bg-[#dbeafe] md:w-auto"
                                 )}
                             >
-                                Request a Demo
-                            </Link>
+                                Request a Quotation
+                            </a>
                         </div>
                     </ScrollEntrance>
                 </section>

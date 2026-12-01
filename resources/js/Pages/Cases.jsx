@@ -24,7 +24,7 @@ export default function Cases() {
             <section>
                 <div className="container relative max-w-screen-xl mx-auto">
                     <BannerSection
-                        src="/images/Case Studies/banner.png"
+                        src="/images/Case Studies/banner.webp"
                         alt="Case Studies Banner"
                     />
 
@@ -94,8 +94,14 @@ export default function Cases() {
                                         <div>
                                             <img
                                                 className="w-full rounded-2xl h-[20rem] object-contain"
-                                                src={item.image}
-                                                alt=""
+                                                src={item.image_webp || item.image}
+                                                alt={
+                                                    item.image_alt ||
+                                                    item.title ||
+                                                    ""
+                                                }
+                                                loading="lazy"
+                                                decoding="async"
                                             />
                                         </div>
                                         <div>

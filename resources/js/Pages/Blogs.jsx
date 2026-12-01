@@ -156,7 +156,7 @@ export default function Blogs() {
                 <div className="container relative max-w-screen-xl mx-auto">
                     <BannerSection
                         className="object-cover w-full h-full"
-                        src="/images/Case Studies/banner.png"
+                        src="/images/Case Studies/banner.webp"
                         alt="Case Studies Banner"
                     />
 
@@ -245,13 +245,12 @@ export default function Blogs() {
                                                                 <img
                                                                     className="w-full h-[18rem] object-cover rounded-t-2xl"
                                                                     src={
+                                                                        item.image_webp ||
                                                                         item.image
                                                                     }
                                                                     alt={
-                                                                        highlightText(
-                                                                            item.title,
-                                                                            searchTerm
-                                                                        ) ||
+                                                                        item.image_alt ||
+                                                                        item.title ||
                                                                         `News ${
                                                                             index +
                                                                             1
@@ -326,12 +325,14 @@ export default function Blogs() {
                                                                 <img
                                                                     className="w-full h-[18rem] object-cover rounded-t-2xl"
                                                                     src={
+                                                                        item.image_webp ||
                                                                         item.image
                                                                     }
-                                                                    alt={highlightText(
-                                                                        item.title,
-                                                                        searchTerm
-                                                                    )}
+                                                                    alt={
+                                                                        item.image_alt ||
+                                                                        item.title ||
+                                                                        ""
+                                                                    }
                                                                     loading="lazy"
                                                                 />
                                                             </div>
@@ -441,12 +442,16 @@ export default function Blogs() {
                                                                 <img
                                                                     className="object-contain w-40 h-24 rounded-xl"
                                                                     src={
+                                                                        item.image_webp ||
                                                                         item.image
                                                                     }
-                                                                    alt={highlightText(
-                                                                        item.title,
-                                                                        searchTerm
-                                                                    )}
+                                                                    alt={
+                                                                        item.image_alt ||
+                                                                        item.title ||
+                                                                        ""
+                                                                    }
+                                                                    loading="lazy"
+                                                                    decoding="async"
                                                                 />
                                                             </div>
                                                             <div className="col-span-2 space-y-2 text-xs lg:text-base line-clamp-2">
