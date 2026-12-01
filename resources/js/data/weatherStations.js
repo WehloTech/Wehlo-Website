@@ -203,7 +203,7 @@ export const procurementPaths = [
 export const awsFaqs = [
     {
         question: "How do I get a price for a WEHLO weather station?",
-        answer: "Every station is quoted per project. Choose a station package above, set how many sites you need, and click Request a Quotation. Your email app opens with the details filled in.\n\nOur team replies with a formal quotation based on your site locations, sensors, and support needs.",
+        answer: "Every station is quoted per project. Click Request a Quotation, choose your station packages and how many sites you need, and add your contact details. Review the request, agree, and send it, and it goes straight to our team.\n\nOur team replies with a formal quotation based on your site locations, sensors, and support needs.",
     },
     {
         question: "What is included in a quotation?",

@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@inertiajs/react";
 import clsx from "clsx";
-import { ArrowRight, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 
-const MARKER_BASE_CLASS =
-    "flex size-10 items-center justify-center rounded-full bg-white/95 p-1 shadow-[0_1px_4px_rgba(15,23,42,0.22)] ring-1 ring-slate-900/10 transition-[transform,opacity,box-shadow] duration-150 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8] cursor-pointer";
-const MARKER_ACTIVE_CLASS =
-    "scale-110 opacity-100 ring-2 ring-[#1d4ed8] shadow-[0_2px_8px_rgba(29,78,216,0.28)]";
-const MARKER_INACTIVE_CLASS = "opacity-90 hover:scale-110 hover:opacity-100";
+const MARKER_LOGO_SRC = "/images/Homepage/logo%20header.webp";
+// MapLibre positions the marker element with an inline transform, so the
+// button stays unstyled and all scaling/shadow effects live on the logo image.
+const MARKER_BUTTON_CLASS =
+    "group block h-[46px] w-[42px] cursor-pointer rounded-md bg-transparent p-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8]";
+const MARKER_IMG_BASE_CLASS =
+    "pointer-events-none block size-full origin-bottom object-contain transition-[transform,filter] duration-200 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
+const MARKER_IMG_ACTIVE_CLASS =
+    "scale-[1.3] drop-shadow-[0_6px_10px_rgba(29,78,216,0.45)]";
+const MARKER_IMG_INACTIVE_CLASS =
+    "drop-shadow-[0_3px_5px_rgba(15,23,42,0.35)] group-hover:scale-110";
 
 /**
  * Interactive OpenFreeMap (MapLibre GL) view of WEHLO deployment regions across the Philippines.
@@ -22,8 +27,7 @@ export default function StationsMap({
     onReset,
     overview,
     reduceMotion = false,
-    title = "Active stations across the Philippines",
-    titleId = "aws-deployments",
+    className = "",
 }) {
     const containerRef = useRef(null);
     const mapRef = useRef(null);
@@ -31,12 +35,35 @@ export default function StationsMap({
     const onSelectRef = useRef(onSelect);
     const [mapReady, setMapReady] = useState(false);
     const [mapError, setMapError] = useState(false);
+    const [inView, setInView] = useState(false);
 
     onSelectRef.current = onSelect;
 
     const selectedSite = sites.find((site) => site.id === selectedId) ?? null;
 
+    // Defer loading MapLibre and map tiles until the map is about to scroll into view.
     useEffect(() => {
+        const node = containerRef.current;
+        if (!node || inView) return;
+        if (typeof IntersectionObserver === "undefined") {
+            setInView(true);
+            return;
+        }
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    setInView(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: "300px 0px" }
+        );
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [inView]);
+
+    useEffect(() => {
+        if (!inView) return;
         let cancelled = false;
         let mapInstance = null;
 
@@ -61,6 +88,8 @@ export default function StationsMap({
                     zoom: overview.zoom,
                     attributionControl: true,
                     scrollZoom: false,
+                    // Page scroll stays with one finger on touch screens; two fingers pan the map.
+                    cooperativeGestures: window.matchMedia("(pointer: coarse)").matches,
                 });
 
                 mapInstance.addControl(
@@ -78,26 +107,28 @@ export default function StationsMap({
                     const button = document.createElement("button");
                     button.type = "button";
                     button.setAttribute("aria-label", `Focus ${site.location}`);
-                    button.className = clsx(MARKER_BASE_CLASS, MARKER_INACTIVE_CLASS);
+                    button.className = MARKER_BUTTON_CLASS;
                     button.addEventListener("click", () => {
                         onSelectRef.current(site.id);
                     });
 
                     const img = document.createElement("img");
-                    img.src = "/images/weather-stations/wehlo-marker.svg";
+                    img.src = MARKER_LOGO_SRC;
                     img.alt = "";
                     img.setAttribute("aria-hidden", "true");
-                    img.className = "pointer-events-none size-full object-contain";
+                    img.draggable = false;
+                    img.className = clsx(MARKER_IMG_BASE_CLASS, MARKER_IMG_INACTIVE_CLASS);
                     button.appendChild(img);
 
+                    // Anchor at the bottom so the shield's point sits on the station.
                     const marker = new maplibregl.Marker({
                         element: button,
-                        anchor: "center",
+                        anchor: "bottom",
                     })
                         .setLngLat(site.coordinates)
                         .addTo(mapInstance);
 
-                    return { id: site.id, button, marker };
+                    return { id: site.id, button, img, marker };
                 });
 
                 markersRef.current = createdMarkers;
@@ -121,15 +152,16 @@ export default function StationsMap({
             }
             mapRef.current = null;
         };
-    }, [sites, overview.center, overview.zoom]);
+    }, [inView, sites, overview.center, overview.zoom]);
 
     useEffect(() => {
-        markersRef.current.forEach(({ id, button }) => {
+        markersRef.current.forEach(({ id, button, img }) => {
             const isActive = id === selectedId;
-            button.className = clsx(
-                MARKER_BASE_CLASS,
-                isActive ? MARKER_ACTIVE_CLASS : MARKER_INACTIVE_CLASS
+            img.className = clsx(
+                MARKER_IMG_BASE_CLASS,
+                isActive ? MARKER_IMG_ACTIVE_CLASS : MARKER_IMG_INACTIVE_CLASS
             );
+            button.style.zIndex = isActive ? "2" : "";
             button.setAttribute("aria-pressed", isActive ? "true" : "false");
         });
 
@@ -175,102 +207,33 @@ export default function StationsMap({
     }
 
     return (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_24px_rgba(15,23,42,0.06)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
-                <div className="flex min-w-0 items-center gap-2.5">
-                    <span
-                        className="size-2 shrink-0 rounded-full bg-[#1d4ed8]"
-                        aria-hidden="true"
-                    />
-                    <h2
-                        id={titleId}
-                        className="m-0 text-[15px] font-bold leading-snug tracking-[-0.015em] text-slate-900 sm:text-[16px]"
-                    >
-                        {title}
-                    </h2>
+        <div
+            className={clsx(
+                "relative overflow-hidden bg-slate-100",
+                className
+            )}
+        >
+            <div ref={containerRef} className="size-full" />
+
+            {!mapReady && (
+                <div
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-100 text-[13px] text-slate-500"
+                    aria-hidden="true"
+                >
+                    {mapError ? "Unable to load map tiles right now" : "Loading Philippines map"}
                 </div>
+            )}
 
-                {mapReady && (
-                    <button
-                        type="button"
-                        onClick={handleResetView}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-3 py-1.5 text-[13px] font-medium text-slate-700 shadow-sm transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8]"
-                    >
-                        <RotateCcw className="size-3.5 text-slate-500" strokeWidth={1.5} aria-hidden="true" />
-                        Reset view
-                    </button>
-                )}
-            </div>
-
-            <div className="relative h-[380px] w-full bg-slate-100 sm:h-[440px] lg:h-[500px]">
-                <div ref={containerRef} className="size-full" />
-
-                {!mapReady && (
-                    <div
-                        className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-100 text-[13px] text-slate-500"
-                        aria-hidden="true"
-                    >
-                        {mapError
-                            ? "Unable to load map tiles right now"
-                            : "Loading Philippines map"}
-                    </div>
-                )}
-            </div>
-
-            <div
-                className="border-t border-slate-200/80 bg-white px-5 py-4"
-                aria-live="polite"
-            >
-                <ul className="sr-only" aria-label="Active station locations">
-                    {sites.map((site) => (
-                        <li key={site.id}>
-                            {site.location}, {site.region}: {site.focus}
-                        </li>
-                    ))}
-                </ul>
-                {selectedSite ? (
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                        <div className="min-w-0">
-                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                <span className="text-[15px] font-semibold text-slate-900">
-                                    {selectedSite.location}
-                                </span>
-                                <span className="text-[13px] text-slate-500">
-                                    {selectedSite.region}
-                                </span>
-                            </div>
-                            <p className="m-0 mt-1 text-pretty text-[14px] leading-[1.55] text-slate-600">
-                                {selectedSite.focus}
-                            </p>
-                        </div>
-                        {selectedSite.href && (
-                            <div className="flex shrink-0 items-center sm:items-end">
-                                <Link
-                                    href={selectedSite.href}
-                                    className="inline-flex items-center gap-1 text-[13px] font-medium text-[#1d4ed8] underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-current focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8]"
-                                >
-                                    {selectedSite.linkLabel}
-                                    <ArrowRight className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-                                </Link>
-                            </div>
-                        )}
-                    </div>
-                ) : (
-                    <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                        <div>
-                            <div className="text-[15px] font-semibold text-slate-900">
-                                Philippines network overview
-                            </div>
-                            <p className="m-0 mt-0.5 text-[14px] leading-[1.55] text-slate-600">
-                                Select a station marker on the map to inspect
-                            </p>
-                        </div>
-                        {/* <span className="shrink-0 text-[12px] font-medium tabular-nums text-slate-500">
-                            {sites.length} active stations
-                        </span> */}
-                    </div>
-                )}
-            </div>
+            {mapReady && selectedSite && (
+                <button
+                    type="button"
+                    onClick={handleResetView}
+                    className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white/95 px-3 py-1.5 text-[13px] font-medium text-slate-700 shadow-sm transition-colors duration-150 hover:bg-white hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8]"
+                >
+                    <RotateCcw className="size-3.5 text-slate-500" strokeWidth={1.5} aria-hidden="true" />
+                    Show all stations
+                </button>
+            )}
         </div>
     );
 }

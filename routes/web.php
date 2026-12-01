@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Application;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QuotationRequestController;
 use App\Http\Controllers\Admin\NewsController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -44,6 +45,9 @@ Route::get('/newsletter/data', [NewsletterController::class, 'getNewsletter'])->
 Route::get('/news/data', [NewsController::class, 'getNews'])->name('news.data');
 Route::post('/contact/store', [ContactUsController::class, 'storeContact'])->name('store.contacts');
 Route::post('/newsletter/store', [NewsletterController::class, 'storeNewsletter'])->name('store.newsletter');
+Route::post('/quotation-request', [QuotationRequestController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('quotation.request');
 
 
 

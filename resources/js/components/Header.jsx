@@ -146,14 +146,14 @@ export default function Header() {
                         </li>
                         <li>
                             <Link
-                                href="/platform"
+                                href="/weather-stations"
                                 className={clsx(
-                                    (/^\/platform(\?q=.*)?$/.test(url) &&
+                                    (/^\/weather-stations(\?q=.*)?$/.test(url) &&
                                         "text-blue-600 font-semibold border-b-2 border-blue-700") ||
                                         "hover:font-bold hover:text-blue-600"
                                 )}
                             >
-                                Features
+                                Product
                             </Link>
                         </li>
                     </ul>
@@ -175,14 +175,14 @@ export default function Header() {
                     <ul className="items-center hidden space-x-8 md:flex lg:space-x-8">
                         <li>
                             <Link
-                                href="/weather-stations"
+                                href="/platform"
                                 className={clsx(
-                                    (/^\/weather-stations(\?q=.*)?$/.test(url) &&
+                                    (/^\/platform(\?q=.*)?$/.test(url) &&
                                         "text-blue-600 font-semibold border-b-2 border-blue-700") ||
                                         "hover:font-bold hover:text-blue-600"
                                 )}
                             >
-                                Product
+                                Features
                             </Link>
                         </li>
                         <li>
@@ -280,18 +280,6 @@ export default function Header() {
                         </li>
                         <li>
                             <Link
-                                href="/platform"
-                                className={clsx(
-                                    (/^\/platform(\?q=.*)?$/.test(url) &&
-                                        "text-blue-600 font-semibold border-b-2 border-blue-700") ||
-                                        "hover:font-bold hover:text-blue-600"
-                                )}
-                            >
-                                Features
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
                                 href="/weather-stations"
                                 className={clsx(
                                     (/^\/weather-stations(\?q=.*)?$/.test(url) &&
@@ -300,6 +288,18 @@ export default function Header() {
                                 )}
                             >
                                 Product
+                            </Link>
+                        </li>
+                        <li>
+                            <Link
+                                href="/platform"
+                                className={clsx(
+                                    (/^\/platform(\?q=.*)?$/.test(url) &&
+                                        "text-blue-600 font-semibold border-b-2 border-blue-700") ||
+                                        "hover:font-bold hover:text-blue-600"
+                                )}
+                            >
+                                Features
                             </Link>
                         </li>
                         <li>

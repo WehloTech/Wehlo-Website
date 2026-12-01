@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, usePage } from "@inertiajs/react";
 import clsx from "clsx";
 import {
@@ -7,15 +7,14 @@ import {
     Building2,
     Check,
     ChevronDown,
+    ChevronRight,
     CloudRain,
     Compass,
     Droplets,
     ExternalLink,
     Gauge,
     GraduationCap,
-    Mail,
-    Minus,
-    Plus,
+    MapPin,
     Sprout,
     Thermometer,
     Waves,
@@ -24,6 +23,7 @@ import {
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import MainLayout from "@/Layouts/MainLayout";
 import ParameterDiagram from "@/components/ParameterDiagram";
+import QuoteDialog from "@/components/QuoteDialog";
 import SeoHead from "@/components/SeoHead";
 import StationsMap from "@/components/StationsMap";
 import { useHighlightQuery } from "@/hooks/useHighlightQuery";
@@ -34,13 +34,11 @@ import {
     deployments,
     howItWorksSteps,
     monitoredParameters,
-    procurementPaths,
     references,
     sectorUseCases,
     standardCredentials,
     stationPackages,
 } from "@/data/weatherStations";
-import { INQUIRY_CC, INQUIRY_EMAIL, buildMailto } from "@/data/contact";
 
 const WRAP = "mx-auto w-[min(1248px,calc(100%-48px))]";
 const H2 =
@@ -157,218 +155,6 @@ function ScrollEntrance({ children, className = WRAP }) {
     );
 }
 
-const MAX_QTY = 99;
-
-function QuoteBuilder() {
-    const [quantities, setQuantities] = useState({ core: 1 });
-    const [procurement, setProcurement] = useState(procurementPaths[0]);
-    const [location, setLocation] = useState("");
-
-    const selected = stationPackages.filter((pkg) => (quantities[pkg.id] || 0) > 0);
-    const totalUnits = selected.reduce((sum, pkg) => sum + quantities[pkg.id], 0);
-
-    const setQty = (id, qty) =>
-        setQuantities((current) => ({ ...current, [id]: Math.max(0, Math.min(MAX_QTY, qty)) }));
-
-    const mailto = buildMailto({
-        subject: `Request for Quotation: WEHLO Automated Weather Stations (${totalUnits} unit${totalUnits === 1 ? "" : "s"})`,
-        body: [
-            "Hello WEHLO team,",
-            "",
-            "I would like to request a quotation for automated weather stations.",
-            "",
-            "Requested stations:",
-            ...selected.map((pkg) => `- ${pkg.name} x ${quantities[pkg.id]}`),
-            "",
-            `Procurement / funding: ${procurement}`,
-            `Project location: ${location.trim() || ""}`,
-            "",
-            "Name:",
-            "Position:",
-            "Organization:",
-            "Contact number:",
-            "",
-            "Additional details (site notes, timeline, budget year):",
-            "",
-        ].join("\n"),
-    });
-
-    return (
-        <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <fieldset className="m-0 grid min-w-0 gap-4 border-0 p-0">
-                <legend className="mb-1 p-0 text-[14px] font-bold uppercase tracking-[0.04em] text-slate-900">
-                    1. Choose stations and quantity
-                </legend>
-                {stationPackages.map((pkg) => {
-                    const qty = quantities[pkg.id] || 0;
-                    return (
-                        <div
-                            key={pkg.id}
-                            className={clsx(
-                                "flex flex-col items-stretch justify-between gap-6 rounded-2xl border bg-white p-5 transition-[border-color,box-shadow] duration-150 md:flex-row md:items-center md:p-6",
-                                qty > 0
-                                    ? "border-[#1d4ed8] shadow-[0_0_0_1px_#1d4ed8]"
-                                    : "border-slate-200"
-                            )}
-                        >
-                            <div className="grid min-w-0 gap-2">
-                                <h3 className="m-0 text-[18px] font-bold leading-[1.4] text-slate-900">
-                                    {pkg.name}
-                                </h3>
-                                <p className="m-0 text-pretty text-[15px] leading-[1.6] text-slate-700">
-                                    {pkg.summary}
-                                </p>
-                                <ul className="m-0 mt-1 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-[13px] text-slate-600">
-                                    {pkg.includes.map((item) => (
-                                        <li
-                                            key={item}
-                                            className="inline-flex items-center gap-1.5"
-                                        >
-                                            <Check
-                                                className="size-3.5 shrink-0 text-[#479295]"
-                                                aria-hidden="true"
-                                            />
-                                            {item}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                            <div
-                                className="inline-flex flex-none items-center self-start rounded-full border border-slate-300 bg-white md:self-center"
-                                role="group"
-                                aria-label={`${pkg.name} quantity`}
-                            >
-                                <button
-                                    type="button"
-                                    onClick={() => setQty(pkg.id, qty - 1)}
-                                    disabled={qty === 0}
-                                    aria-label={`Remove one ${pkg.name}`}
-                                    className={clsx(
-                                        "inline-flex size-11 items-center justify-center rounded-full text-[#1d4ed8] disabled:cursor-not-allowed disabled:text-slate-300",
-                                        FOCUS_BLUE
-                                    )}
-                                >
-                                    <Minus className="size-4" aria-hidden="true" />
-                                </button>
-                                <output
-                                    aria-live="polite"
-                                    className="min-w-[2ch] text-center font-bold tabular-nums text-slate-900"
-                                >
-                                    {qty}
-                                </output>
-                                <button
-                                    type="button"
-                                    onClick={() => setQty(pkg.id, qty + 1)}
-                                    disabled={qty === MAX_QTY}
-                                    aria-label={`Add one ${pkg.name}`}
-                                    className={clsx(
-                                        "inline-flex size-11 items-center justify-center rounded-full text-[#1d4ed8] disabled:cursor-not-allowed disabled:text-slate-300",
-                                        FOCUS_BLUE
-                                    )}
-                                >
-                                    <Plus className="size-4" aria-hidden="true" />
-                                </button>
-                            </div>
-                        </div>
-                    );
-                })}
-            </fieldset>
-
-            <aside
-                className="grid gap-5 rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_24px_rgba(15,23,42,0.06)] md:p-7 lg:sticky lg:top-28"
-                aria-labelledby="aws-quote-summary"
-            >
-                <h3
-                    id="aws-quote-summary"
-                    className="m-0 mb-1 text-[14px] font-bold uppercase tracking-[0.04em] text-slate-900"
-                >
-                    2. Your quotation request
-                </h3>
-                {selected.length > 0 ? (
-                    <ul className="m-0 grid list-none gap-2 border-b border-slate-200 p-0 pb-4">
-                        {selected.map((pkg) => (
-                            <li
-                                key={pkg.id}
-                                className="flex justify-between gap-3 text-[15px] text-slate-800"
-                            >
-                                <span>{pkg.name}</span>
-                                <span className="font-bold tabular-nums">
-                                    &times; {quantities[pkg.id]}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <p className="m-0 text-[14px] leading-[1.6] text-slate-600">
-                        Add at least one station to request a quotation.
-                    </p>
-                )}
-                <label className="grid gap-1.5 text-[14px] font-semibold text-slate-900">
-                    <span>Procurement or funding</span>
-                    <select
-                        value={procurement}
-                        onChange={(e) => setProcurement(e.target.value)}
-                        className={clsx(
-                            "min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-[15px] font-normal text-slate-900",
-                            FOCUS_BLUE
-                        )}
-                    >
-                        {procurementPaths.map((path) => (
-                            <option key={path}>{path}</option>
-                        ))}
-                    </select>
-                </label>
-                <label className="grid gap-1.5 text-[14px] font-semibold text-slate-900">
-                    <span>
-                        Project location{" "}
-                        <small className="font-normal text-slate-500">(optional)</small>
-                    </span>
-                    <input
-                        type="text"
-                        value={location}
-                        onChange={(e) => setLocation(e.target.value)}
-                        placeholder="e.g. Guiuan, Eastern Samar"
-                        maxLength={120}
-                        className={clsx(
-                            "min-h-[44px] w-full rounded-[10px] border border-slate-300 bg-white px-3 text-[15px] font-normal text-slate-900",
-                            FOCUS_BLUE
-                        )}
-                    />
-                </label>
-                {totalUnits > 0 ? (
-                    <a
-                        href={mailto}
-                        className={clsx(
-                            BTN_BASE,
-                            FOCUS_BLUE,
-                            "min-h-[44px] w-full gap-2 border-[#1d4ed8] bg-[#1d4ed8] px-6 py-2.5 text-[15px] font-bold text-white hover:bg-[#1e40af]"
-                        )}
-                    >
-                        <Mail className="size-[18px]" aria-hidden="true" />
-                        Request a Quotation
-                    </a>
-                ) : (
-                    <span
-                        className="inline-flex min-h-[44px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border border-slate-300 bg-slate-300 px-6 py-2.5 text-[15px] font-bold text-white"
-                        aria-disabled="true"
-                    >
-                        <Mail className="size-[18px]" aria-hidden="true" />
-                        Request a Quotation
-                    </span>
-                )}
-                <p className="m-0 text-[13px] leading-[1.6] text-slate-500 [overflow-wrap:anywhere]">
-                    Opens your email app with a pre-filled request to{" "}
-                    <a href={buildMailto()} className={LINK}>
-                        {INQUIRY_EMAIL}
-                    </a>{" "}
-                    (cc {INQUIRY_CC.join(", ")}). No payment is taken online. Our team replies with a
-                    formal quotation.
-                </p>
-            </aside>
-        </div>
-    );
-}
-
 export default function WeatherStations() {
     useHighlightQuery();
     const { meta = {} } = usePage().props;
@@ -387,6 +173,20 @@ export default function WeatherStations() {
     const [heroImageFailed, setHeroImageFailed] = useState(false);
     const [activeParameter, setActiveParameter] = useState(0);
     const [selectedDeploymentId, setSelectedDeploymentId] = useState(null);
+    const [quoteOpen, setQuoteOpen] = useState(false);
+    const [quotePackageId, setQuotePackageId] = useState(null);
+
+    const openQuote = (packageId = null) => {
+        setQuotePackageId(packageId);
+        setQuoteOpen(true);
+    };
+
+    // Links to /weather-stations#aws-quote (e.g. from the Contact page) open the pop-up directly.
+    useEffect(() => {
+        if (window.location.hash === "#aws-quote") {
+            openQuote();
+        }
+    }, []);
     const selectedParameter = monitoredParameters[activeParameter] ?? monitoredParameters[0];
     const coreParameters = monitoredParameters
         .map((item, index) => ({ ...item, index }))
@@ -526,33 +326,31 @@ export default function WeatherStations() {
             <SeoHead structured_data={schemaGraph} />
             <div className="ws-page bg-white text-slate-900">
                 <section
-                    className="relative isolate scroll-mt-24 bg-white pb-8 md:pb-10 lg:pb-12"
+                    className="relative isolate scroll-mt-24 bg-white"
                     aria-labelledby="aws-title"
                     data-enter
                 >
-                    <div className="relative">
+                    <div className="relative mx-auto flex min-h-[520px] w-[calc(100%-16px)] items-end overflow-hidden rounded-b-[20px] bg-[#0c2244] md:min-h-[min(82svh,720px)] md:w-[calc(100%-24px)] md:rounded-b-[28px]">
+                        {!heroImageFailed && (
+                            <img
+                                src={stationImages.hero.src}
+                                alt={stationImages.hero.alt}
+                                width={stationImages.hero.width}
+                                height={stationImages.hero.height}
+                                loading={stationImages.hero.loading}
+                                fetchpriority={stationImages.hero.fetchPriority}
+                                decoding={stationImages.hero.decoding}
+                                onError={() => setHeroImageFailed(true)}
+                                className="ws-hero-bg-img absolute inset-0 block size-full max-w-none origin-center object-cover [object-position:30%_25%] md:[object-position:50%_25%]"
+                            />
+                        )}
                         <div
-                            className="pointer-events-none absolute inset-x-0 top-0 bottom-[270px] z-0 mx-auto w-[calc(100%-16px)] overflow-hidden rounded-b-[20px] bg-[#0c2244] sm:bottom-[290px] md:w-[calc(100%-24px)] md:rounded-b-[28px] lg:bottom-[320px]"
+                            className="absolute inset-0 bg-gradient-to-t from-[#0c2244]/90 via-[#0c2244]/35 to-[#0c2244]/10"
                             aria-hidden="true"
-                        >
-                            {!heroImageFailed && (
-                                <img
-                                    src={stationImages.hero.src}
-                                    alt=""
-                                    width={stationImages.hero.width}
-                                    height={stationImages.hero.height}
-                                    loading={stationImages.hero.loading}
-                                    fetchPriority={stationImages.hero.fetchPriority}
-                                    decoding={stationImages.hero.decoding}
-                                    onError={() => setHeroImageFailed(true)}
-                                    className="ws-hero-bg-img absolute left-0 top-0 block h-full w-full max-w-none origin-center object-cover [object-position:30%_20%] will-change-transform md:w-[130%] md:[object-position:50%_20%] lg:w-[140%]"
-                                />
-                            )}
-                            <div className="absolute inset-0 bg-gradient-to-b from-[#0c2244]/75 via-[#0c2244]/60 to-[#0c2244]/80" />
-                        </div>
+                        />
 
-                        <div className="relative z-[1] mx-auto max-w-[1440px] px-6 pt-16 sm:px-10 md:pt-24 lg:px-16 lg:pt-28">
-                            <div className="mx-auto flex max-w-[760px] flex-col items-center gap-7 text-center md:gap-8">
+                        <div className="relative z-[1] mx-auto w-full max-w-[1440px] px-6 pb-10 pt-32 sm:px-10 md:pb-14 lg:px-16 lg:pb-16">
+                            <div className="flex max-w-[640px] flex-col items-start gap-6 md:gap-7">
                                 <h1
                                     id="aws-title"
                                     className="m-0 text-balance text-[clamp(30px,7vw,38px)] font-bold leading-[1.1] tracking-[-0.03em] text-white [text-shadow:0_1px_18px_rgba(12,34,68,0.35)] md:text-[clamp(36px,4.8vw,46px)] lg:text-[clamp(40px,3.8vw,52px)]"
@@ -562,9 +360,10 @@ export default function WeatherStations() {
                                         for Philippine communities
                                     </span>
                                 </h1>
-                                <div className="ws-hero-intro flex w-full justify-center">
-                                    <a
-                                        href="#aws-quote"
+                                <div className="ws-hero-intro flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6">
+                                    <button
+                                        type="button"
+                                        onClick={() => openQuote()}
                                         className={clsx(
                                             BTN_BASE,
                                             FOCUS_WHITE,
@@ -572,21 +371,18 @@ export default function WeatherStations() {
                                         )}
                                     >
                                         Request a Quotation
+                                    </button>
+                                    <a
+                                        href="#aws-stations"
+                                        className={clsx(
+                                            "inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-white underline decoration-white/40 underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-white",
+                                            FOCUS_WHITE
+                                        )}
+                                    >
+                                        <MapPin className="size-4" aria-hidden="true" />
+                                        See where our stations are
                                     </a>
                                 </div>
-                            </div>
-
-                            <div className="mx-auto mt-14 max-w-[1160px] md:mt-16 lg:mt-20">
-                                <StationsMap
-                                    sites={deployments}
-                                    selectedId={selectedDeploymentId}
-                                    onSelect={setSelectedDeploymentId}
-                                    onReset={() => setSelectedDeploymentId(null)}
-                                    overview={PHILIPPINES_MAP_VIEW}
-                                    reduceMotion={Boolean(reduceMotion)}
-                                    title="Active stations across the Philippines"
-                                    titleId="aws-deployments"
-                                />
                             </div>
                         </div>
                     </div>
@@ -639,6 +435,140 @@ export default function WeatherStations() {
                                 image={stationImages.overview}
                                 className="flex items-start justify-center rounded-none bg-transparent"
                                 imgClassName="object-contain max-h-[440px] md:max-h-[520px] lg:max-h-[559px]"
+                            />
+                        </div>
+                    </ScrollEntrance>
+                </section>
+
+                <section
+                    id="aws-stations"
+                    className="scroll-mt-24 bg-slate-50 py-12 md:py-20"
+                    aria-labelledby="aws-deployments"
+                >
+                    <ScrollEntrance>
+                        <div className={SECTION_HEAD}>
+                            <div>
+                                <p className="m-0 mb-3 inline-flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#479295]">
+                                    <span className="relative flex size-2" aria-hidden="true">
+                                        <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#479295] opacity-60 motion-reduce:animate-none" />
+                                        <span className="relative inline-flex size-2 rounded-full bg-[#479295]" />
+                                    </span>
+                                    Station network
+                                </p>
+                                <h2 id="aws-deployments" className={H2}>
+                                    Active stations across the Philippines
+                                </h2>
+                            </div>
+                            <p className={BODY_P}>
+                                Each station reports to the WEHLO Platform around the clock. Select a
+                                site to see where it stands.
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 overflow-hidden rounded-[20px] border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-12px_rgba(15,23,42,0.12)] lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
+                            <div className="order-2 flex flex-col border-t border-slate-200/80 lg:order-1 lg:border-r lg:border-t-0">
+                                <ul className="m-0 flex-1 list-none divide-y divide-slate-100 p-0">
+                                    {deployments.map((site) => {
+                                        const isActive = site.id === selectedDeploymentId;
+                                        return (
+                                            <li key={site.id}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setSelectedDeploymentId(isActive ? null : site.id)
+                                                    }
+                                                    aria-pressed={isActive}
+                                                    className={clsx(
+                                                        "relative grid w-full grid-cols-[32px_minmax(0,1fr)_16px] items-start gap-3.5 px-5 py-4 text-left transition-colors duration-150 before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-r-full before:transition-colors before:duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1d4ed8]",
+                                                        isActive
+                                                            ? "bg-[#eff6ff]/70 before:bg-[#1d4ed8]"
+                                                            : "hover:bg-slate-50 before:bg-transparent"
+                                                    )}
+                                                >
+                                                    <span
+                                                        className={clsx(
+                                                            "flex size-8 items-center justify-center rounded-full transition-colors duration-150",
+                                                            isActive
+                                                                ? "bg-[#1d4ed8] text-white"
+                                                                : "bg-slate-100 text-slate-500"
+                                                        )}
+                                                        aria-hidden="true"
+                                                    >
+                                                        <MapPin className="size-4" strokeWidth={1.75} />
+                                                    </span>
+                                                    <span className="min-w-0 pt-0.5">
+                                                        <span
+                                                            className={clsx(
+                                                                "block text-[15px] font-semibold leading-snug",
+                                                                isActive ? "text-[#1d4ed8]" : "text-slate-900"
+                                                            )}
+                                                        >
+                                                            {site.location}
+                                                        </span>
+                                                        <span className="mt-0.5 block text-[13px] text-slate-500">
+                                                            {site.region}
+                                                        </span>
+                                                        {isActive && (
+                                                            <span className="mt-2 block text-pretty text-[14px] leading-[1.55] text-slate-600">
+                                                                {site.focus}
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                    <ChevronRight
+                                                        className={clsx(
+                                                            "mt-2 size-4 transition-[transform,color] duration-150",
+                                                            isActive
+                                                                ? "rotate-90 text-[#1d4ed8]"
+                                                                : "text-slate-300"
+                                                        )}
+                                                        aria-hidden="true"
+                                                    />
+                                                </button>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                                <div className="m-4 mt-2 rounded-2xl bg-gradient-to-br from-[#1d4ed8] to-[#1e3a8a] p-5 text-white">
+                                    <h3 className="m-0 text-[17px] font-bold leading-snug">
+                                        Bring a WEHLO station to your community
+                                    </h3>
+                                    <p className="m-0 mt-1.5 text-pretty text-[14px] leading-[1.6] text-[#dbeafe]">
+                                        We site, install, and calibrate every station, then connect it
+                                        to your team's dashboard and SMS alerts.
+                                    </p>
+                                    <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => openQuote()}
+                                            className={clsx(
+                                                BTN_BASE,
+                                                FOCUS_WHITE,
+                                                "min-h-[44px] border-white bg-white px-5 py-2 text-[14px] font-bold text-[#1d4ed8] hover:bg-[#eff6ff]"
+                                            )}
+                                        >
+                                            Request a Quotation
+                                        </button>
+                                        <Link
+                                            href="/platform"
+                                            className={clsx(
+                                                "inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold text-white underline decoration-white/40 underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-white",
+                                                FOCUS_WHITE
+                                            )}
+                                        >
+                                            See the Platform
+                                            <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
+                            <StationsMap
+                                sites={deployments}
+                                selectedId={selectedDeploymentId}
+                                onSelect={setSelectedDeploymentId}
+                                onReset={() => setSelectedDeploymentId(null)}
+                                overview={PHILIPPINES_MAP_VIEW}
+                                reduceMotion={Boolean(reduceMotion)}
+                                className="order-1 h-[300px] sm:h-[380px] lg:order-2 lg:h-auto lg:min-h-[460px]"
                             />
                         </div>
                     </ScrollEntrance>
@@ -698,17 +628,6 @@ export default function WeatherStations() {
                             ))}
                         </dl>
 
-                        <div className="mt-8 flex justify-center md:mt-10">
-                            <Link
-                                href="/about_us"
-                                className={clsx(
-                                    "inline-flex min-h-[44px] w-fit items-center text-[14px] font-semibold leading-[1.6] text-white underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-150 hover:decoration-current",
-                                    FOCUS_WHITE
-                                )}
-                            >
-                                Meet the WEHLO team
-                            </Link>
-                        </div>
                     </ScrollEntrance>
                 </section>
 
@@ -995,7 +914,58 @@ export default function WeatherStations() {
                                 and support.
                             </p>
                         </div>
-                        <QuoteBuilder />
+                        <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 md:grid-cols-3">
+                            {stationPackages.map((pkg) => (
+                                <li
+                                    key={pkg.id}
+                                    className="flex flex-col justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-6"
+                                >
+                                    <div className="grid gap-2">
+                                        <h3 className="m-0 text-[18px] font-bold leading-[1.4] text-slate-900">
+                                            {pkg.name}
+                                        </h3>
+                                        <p className="m-0 text-pretty text-[15px] leading-[1.6] text-slate-700">
+                                            {pkg.summary}
+                                        </p>
+                                        <ul className="m-0 mt-2 grid list-none gap-1.5 p-0 text-[14px] text-slate-600">
+                                            {pkg.includes.map((item) => (
+                                                <li key={item} className="flex items-center gap-2">
+                                                    <Check
+                                                        className="size-3.5 shrink-0 text-[#479295]"
+                                                        aria-hidden="true"
+                                                    />
+                                                    {item}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => openQuote(pkg.id)}
+                                        className={clsx(
+                                            BTN_BASE,
+                                            FOCUS_BLUE,
+                                            "min-h-[44px] w-full border-[#1d4ed8] bg-white px-5 py-2.5 text-[14px] font-bold text-[#1d4ed8] hover:bg-[#eff6ff]"
+                                        )}
+                                    >
+                                        Request a quote for this station
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                        <div className="mt-8 flex justify-center">
+                            <button
+                                type="button"
+                                onClick={() => openQuote()}
+                                className={clsx(
+                                    BTN_BASE,
+                                    FOCUS_BLUE,
+                                    "min-h-[48px] border-[#1d4ed8] bg-[#1d4ed8] px-8 py-3 text-[15px] font-bold text-white hover:bg-[#1e40af]"
+                                )}
+                            >
+                                Request a Quotation
+                            </button>
+                        </div>
                     </ScrollEntrance>
                 </section>
 
@@ -1093,8 +1063,9 @@ export default function WeatherStations() {
                                 government procurement guides, or WEHLO for EVERY JUAN sponsorship
                                 details.
                             </p>
-                            <a
-                                href="#aws-quote"
+                            <button
+                                type="button"
+                                onClick={() => openQuote()}
                                 className={clsx(
                                     BTN_BASE,
                                     FOCUS_WHITE,
@@ -1102,7 +1073,7 @@ export default function WeatherStations() {
                                 )}
                             >
                                 Request a Quotation
-                            </a>
+                            </button>
                         </div>
                     </ScrollEntrance>
                 </section>
@@ -1217,6 +1188,11 @@ export default function WeatherStations() {
                     </ScrollEntrance>
                 </section>
             </div>
+            <QuoteDialog
+                open={quoteOpen}
+                onOpenChange={setQuoteOpen}
+                initialPackageId={quotePackageId}
+            />
         </MainLayout>
     );
 }
